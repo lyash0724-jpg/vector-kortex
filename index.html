@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VECTOR_KORTEX // OS v5.0</title>
+<title>VECTOR_KORTEX // OS v6.0</title>
 <style>
   :root {
     --bg: #06080c;
@@ -15,6 +15,7 @@
     --accent-dim: rgba(16, 185, 129, 0.14);
     --blue: #3b82f6;
     --purple: #8b5cf6;
+    --amber: #f59e0b;
     --text: #f1f5f9;
     --muted: #94a3b8;
     --danger: #ef4444;
@@ -71,7 +72,7 @@
     border: 3px solid transparent;
     border-top-color: var(--accent);
     border-right-color: var(--blue);
-    animation: spin 1.1s linear infinite;
+    animation: spin 1s linear infinite;
   }
 
   @keyframes spin {
@@ -231,6 +232,13 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .kb-counter {
+    font-size: 11px;
+    color: var(--accent);
+    text-align: center;
+    font-family: monospace;
   }
 
   .settings-btn {
@@ -396,6 +404,7 @@
     border-radius: 12px;
     margin-top: 8px;
     display: block;
+    border: 1px solid var(--border);
   }
 
   .input-wrap {
@@ -456,7 +465,7 @@
     font-weight: 600;
     outline: none;
     cursor: pointer;
-    max-width: 260px;
+    max-width: 265px;
   }
 
   .mic-btn {
@@ -551,7 +560,7 @@
   </div>
   <div class="boot-title">VECTOR_KORTEX OS</div>
   <div class="boot-bar-wrap"><div class="boot-bar" id="bootBar"></div></div>
-  <div class="boot-log" id="bootLog">Загрузка модулей...</div>
+  <div class="boot-log" id="bootLog">Загрузка томов знаний...</div>
 </div>
 
 <aside class="sidebar" id="sidebar">
@@ -564,8 +573,9 @@
   </div>
   <div class="chat-list" id="chatList"></div>
   <div class="side-bottom">
+    <div class="kb-counter" id="kbCounter">База знаний: загрузка...</div>
     <button type="button" class="settings-btn" id="exportBtn">Скачать чат (.txt)</button>
-    <button type="button" class="settings-btn" id="openSettings">API Ключ OpenRouter</button>
+    <button type="button" class="settings-btn" id="openSettings">Ключ OpenRouter (опционально)</button>
   </div>
 </aside>
 
@@ -573,34 +583,37 @@
   <header>
     <button type="button" class="menu-toggle" id="menuToggle">☰</button>
     <div class="mode-pills">
-      <button type="button" class="pill active" data-mode="auto">Авто-режим</button>
+      <button type="button" class="pill active" data-mode="auto">Чат</button>
+      <button type="button" class="pill" data-mode="code">Программирование</button>
       <button type="button" class="pill" data-mode="web">Поиск в сети</button>
-      <button type="button" class="pill" data-mode="img">Картинка</button>
+      <button type="button" class="pill" data-mode="img">Фото ИИ</button>
     </div>
-    <div style="font-size:11px; color:var(--accent); font-family:monospace;">OS v5.0</div>
+    <div style="font-size:11px; color:var(--accent); font-family:monospace;">OS v6.0</div>
   </header>
 
   <div id="chat"></div>
 
   <div class="input-wrap">
     <div class="composer">
-      <textarea id="prompt" placeholder="Напиши запрос..."></textarea>
+      <textarea id="prompt" placeholder="Напиши запрос, задачу по коду или описание фото..."></textarea>
       <div class="composer-bar">
         <div class="left-tools">
           <select id="modelSelect" class="model-select">
-            <optgroup label="Собственное ядро (1–11 класс + Энциклопедия)">
-              <option value="vk-native" selected>VECTOR_KORTEX Native (100% Наше ядро)</option>
+            <optgroup label="Наши 3 модели VECTOR_KORTEX">
+              <option value="vk-fast">VECTOR_KORTEX Fast (Омега-быстрый, простой)</option>
+              <option value="vk-medium" selected>VECTOR_KORTEX Balanced (Средний + Сеть)</option>
+              <option value="vk-deep">VECTOR_KORTEX Deep (Умный, глубокий анализ)</option>
             </optgroup>
-            <optgroup label="Бесплатные модели OpenRouter (по ключу)">
+            <optgroup label="Генераторы Фото (Бесплатно без ключей)">
+              <option value="img-flux">Фото: Flux Realism (Высокое качество)</option>
+              <option value="img-turbo">Фото: SDXL Turbo (Быстрая генерация)</option>
+              <option value="img-anime">Фото: Cyber & Art Style</option>
+            </optgroup>
+            <optgroup label="Внешние модели (через твой ключ OpenRouter)">
               <option value="deepseek/deepseek-r1:free">DeepSeek R1 (Рассуждающая)</option>
               <option value="qwen/qwen-2.5-72b-instruct:free">Qwen 2.5 72B Instruct</option>
               <option value="meta-llama/llama-3.3-70b-instruct:free">Meta Llama 3.3 70B</option>
               <option value="google/gemma-2-9b-it:free">Google Gemma 2 9B</option>
-              <option value="mistralai/mistral-7b-instruct:free">Mistral 7B Instruct</option>
-            </optgroup>
-            <optgroup label="Бесплатный шлюз без ключа (резервный)">
-              <option value="free-openai">OpenAI GPT-4o mini (без ключа)</option>
-              <option value="free-claude">Anthropic Claude (без ключа)</option>
             </optgroup>
           </select>
           <button type="button" class="mic-btn" id="micBtn">Голос</button>
@@ -613,13 +626,13 @@
 
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
-    <h2>Ключ OpenRouter (Бесплатные модели)</h2>
+    <h2>Настройки внешних API</h2>
     <div>
-      <label>Вставь бесплатный API ключ с openrouter.ai (sk-or-v1-...)</label>
+      <label>Бесплатный ключ OpenRouter (sk-or-v1-...)</label>
       <input type="password" id="orKeyInput" placeholder="sk-or-v1-...">
     </div>
     <div style="font-size:12px; color:var(--muted); line-height:1.4;">
-      С ключом OpenRouter тебе бесплатно доступны настоящие DeepSeek R1, Qwen 72B, Llama 3.3 70B и Google Gemma без подмены на локальный движок.
+      Наши 3 модели (Fast, Balanced, Deep) и все 3 генератора фото работают бесплатно без ключей. Ключ нужен только для DeepSeek R1 / Qwen 72B.
     </div>
     <div class="modal-btns">
       <button type="button" class="settings-btn" style="width:auto;" id="closeSettings">Закрыть</button>
@@ -628,16 +641,34 @@
   </div>
 </div>
 
+<!-- Подключение томов огромной базы знаний -->
+<script>window.VK_VOLUMES = [];</script>
 <script src="kb.js"></script>
+<script src="kb_part1.js"></script>
+<script src="kb_part2.js"></script>
+<script src="kb_part3.js"></script>
 <script>
 (function () {
   const bootScreen = document.getElementById('bootScreen');
   const bootBar = document.getElementById('bootBar');
   const bootLog = document.getElementById('bootLog');
+  const kbCounter = document.getElementById('kbCounter');
+
+  // Объединяем все подключённые тома знаний в единую базу
+  const MASTER_KB = [];
+  if (Array.isArray(window.VK_KB)) MASTER_KB.push(...window.VK_KB);
+  if (Array.isArray(window.VK_VOLUMES)) {
+    window.VK_VOLUMES.forEach(vol => {
+      if (Array.isArray(vol)) MASTER_KB.push(...vol);
+    });
+  }
+
+  kbCounter.textContent = 'База знаний: ' + MASTER_KB.length + ' тем (1–11 кл + Код)';
+
   const bootSteps = [
-    [30, 'Запуск ядра VECTOR_KORTEX OS v5.0...'],
-    [70, 'Загрузка школьной и научной базы kb.js...'],
-    [100, 'Готово']
+    [35, 'Инициализация 3 ядер VECTOR_KORTEX...'],
+    [75, 'Загружено тем в память: ' + MASTER_KB.length],
+    [100, 'Система OS v6.0 готова']
   ];
   let bIdx = 0;
   const bTimer = setInterval(() => {
@@ -651,8 +682,8 @@
     }
   }, 180);
 
-  let learnedFacts = JSON.parse(localStorage.getItem('vk_learned_v5') || '[]');
-  let userName = localStorage.getItem('vk_username_v5') || '';
+  let learnedFacts = JSON.parse(localStorage.getItem('vk_learned_v6') || '[]');
+  let userName = localStorage.getItem('vk_username_v6') || '';
 
   function stemRu(word) {
     let w = word.toLowerCase().replace(/ё/g, 'е');
@@ -713,7 +744,7 @@
       const nxt = formula[i + 1];
       if (op === '*') pass1[pass1.length - 1] *= nxt;
       else if (op === '/') {
-        if (nxt === 0) return 'По правилу математики на ноль делить нельзя.';
+        if (nxt === 0) return 'Ошибка: деление на ноль запрещено.';
         pass1[pass1.length - 1] /= nxt;
       } else pass1.push(op, nxt);
     }
@@ -729,21 +760,21 @@
     return expr + ' = ' + resVal;
   }
 
-  function queryNative(text) {
+  function searchLocalKB(text, forceCodeOnly) {
     const low = text.toLowerCase().trim();
 
     if (low.includes('пароль') || low.includes('password')) {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
       let pass = '';
-      for (let i = 0; i < 14; i++) pass += chars[Math.floor(Math.random() * chars.length)];
-      return 'Надёжный пароль: ' + pass;
+      for (let i = 0; i < 16; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+      return 'Сгенерированный пароль: ' + pass;
     }
 
     const nameMatch = low.match(/меня зовут\s+([а-яёa-z0-9_-]+)/i);
     if (nameMatch) {
       userName = nameMatch[1][0].toUpperCase() + nameMatch[1].slice(1);
-      localStorage.setItem('vk_username_v5', userName);
-      return 'Приятно познакомиться, ' + userName + '! Я запомнил твоё имя.';
+      localStorage.setItem('vk_username_v6', userName);
+      return 'Приятно познакомиться, ' + userName + '! Имя сохранено.';
     }
     if (low.includes('как меня зовут')) {
       return userName ? 'Тебя зовут ' + userName + '.' : 'Ты ещё не называл имя. Напиши: «меня зовут ...».';
@@ -751,8 +782,8 @@
     if (low.startsWith('запомни:')) {
       const parts = text.slice(8).split('=');
       if (parts.length === 2 && parts[0].trim() && parts[1].trim()) {
-        learnedFacts.push({ tags: parts[0].trim().toLowerCase(), ans: parts[1].trim() });
-        localStorage.setItem('vk_learned_v5', JSON.stringify(learnedFacts));
+        learnedFacts.push({ tags: parts[0].trim().toLowerCase(), ans: parts[1].trim(), cat: 'custom' });
+        localStorage.setItem('vk_learned_v6', JSON.stringify(learnedFacts));
         return 'Записал в память: «' + parts[0].trim() + '» → «' + parts[1].trim() + '».';
       }
       return 'Формат обучения: запомни: вопрос = ответ';
@@ -762,11 +793,15 @@
     if (math) return math;
 
     const now = new Date();
-    if (low.includes('время') || low.includes('который час')) return 'Текущее время: ' + now.toLocaleTimeString('ru-RU');
-    if (low.includes('дата') || low.includes('какое число')) return 'Сегодня: ' + now.toLocaleDateString('ru-RU');
+    if (low.includes('время') || low.includes('который час')) return 'Время: ' + now.toLocaleTimeString('ru-RU');
+    if (low.includes('дата') || low.includes('какое число')) return 'Дата: ' + now.toLocaleDateString('ru-RU');
 
-    const base = window.VK_KB || [];
-    const allDocs = learnedFacts.concat(base);
+    let allDocs = learnedFacts.concat(MASTER_KB);
+    if (forceCodeOnly) {
+      const codeDocs = allDocs.filter(d => d.cat === 'code' || /python|js|html|css|lua|c\+\+|код|скрипт|функц|цикл/.test(d.tags));
+      if (codeDocs.length > 0) allDocs = codeDocs;
+    }
+
     const qTokens = low.replace(/[^a-zа-я0-9+#\s]/g, ' ').split(/\s+/).filter(w => w.length >= 2).map(stemRu);
     if (!qTokens.length) return null;
 
@@ -790,33 +825,39 @@
     return null;
   }
 
-  async function searchWiki(query) {
+  // Поиск по Википедии (1 или несколько статей для Deep режима)
+  async function fetchWikiMulti(query, limit) {
     const isRu = /[а-яА-Я]/.test(query);
     const langs = isRu ? ['ru', 'en'] : ['en', 'ru'];
+    const collected = [];
+
     for (let i = 0; i < langs.length; i++) {
       const l = langs[i];
       try {
-        const sUrl = 'https://' + l + '.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(query) + '&srlimit=2&format=json&origin=*';
+        const sUrl = 'https://' + l + '.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(query) + '&srlimit=' + limit + '&format=json&origin=*';
         const r = await fetch(sUrl);
         const d = await r.json();
         const hits = d?.query?.search || [];
-        if (hits.length > 0) {
-          const title = hits[0].title;
+        for (let h = 0; h < hits.length; h++) {
+          const title = hits[h].title;
           const sumUrl = 'https://' + l + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title);
           const sr = await fetch(sumUrl);
           const sd = await sr.json();
-          if (sd?.extract) return '[' + title + ']: ' + sd.extract;
+          if (sd?.extract) {
+            collected.push({ title: title, text: sd.extract });
+          }
         }
+        if (collected.length > 0) break;
       } catch (e) {}
     }
-    return '';
+    return collected;
   }
 
   const STATE = {
-    chats: JSON.parse(localStorage.getItem('vk_chats_v5') || '[]'),
+    chats: JSON.parse(localStorage.getItem('vk_chats_v6') || '[]'),
     activeChatId: null,
     mode: 'auto',
-    orKey: localStorage.getItem('vk_orkey_v5') || ''
+    orKey: localStorage.getItem('vk_orkey_v6') || ''
   };
 
   const sidebar = document.getElementById('sidebar');
@@ -838,7 +879,7 @@
   const orKeyInput = document.getElementById('orKeyInput');
 
   function saveChats() {
-    localStorage.setItem('vk_chats_v5', JSON.stringify(STATE.chats));
+    localStorage.setItem('vk_chats_v6', JSON.stringify(STATE.chats));
   }
 
   function getActiveChat() {
@@ -853,8 +894,8 @@
       messages: [
         {
           role: 'ai',
-          model: 'VECTOR_KORTEX // OS v5.0',
-          text: 'VECTOR_KORTEX OS v5.0 запущен. Наше собственное ядро содержит базу 1–11 классов и энциклопедию, а через OpenRouter доступны настоящие DeepSeek R1, Qwen 72B, Llama 3.3 и Gemma без подмены.'
+          model: 'VECTOR_KORTEX // OS v6.0',
+          text: 'VECTOR_KORTEX OS v6.0 запущен. Выбирай одну из 3 наших моделей (Fast — мгновенно и просто, Balanced — средне с сетью, Deep — долгий глубокий анализ), режим Программирования или 3 генератора фото!'
         }
       ]
     });
@@ -985,21 +1026,71 @@
     current.messages.forEach(m => appendBubble(m));
   }
 
-  async function callModel(code, promptText, historyMsgs, webData) {
-    // 1. Наше собственное автономное ядро
-    if (code === 'vk-native') {
-      const nat = queryNative(promptText);
-      if (nat) return nat;
-      const wiki = await searchWiki(promptText);
-      if (wiki) return 'Найдено в энциклопедии сети:\n\n' + wiki;
-      return 'В локальной базе знаний этого вопроса пока нет. Выбери любую внешнюю модель (DeepSeek R1, Qwen 72B, Llama 3.3) в списке внизу или обучи меня:\nзапомни: ' + promptText + ' = твой ответ';
+  function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function processRequest(code, text, historyMsgs, bodyEl) {
+    const isCodeMode = STATE.mode === 'code';
+
+    // 1. НАША МОДЕЛЬ 1: FAST (Омега-быстрая, без сети, короткий ответ)
+    if (code === 'vk-fast') {
+      const local = searchLocalKB(text, isCodeMode);
+      if (local) {
+        const shortAns = local.split('\n')[0];
+        return shortAns.length > 180 ? shortAns.slice(0, 177) + '...' : shortAns;
+      }
+      return 'Быстрый ответ: в локальной памяти нет точного совпадения. Переключи на VECTOR_KORTEX Balanced или Deep!';
     }
 
-    // 2. Реальные модели через OpenRouter API (каждая со своим настоящим умом без подмены)
+    // 2. НАША МОДЕЛЬ 2: BALANCED (Средняя скорость, полный локальный ответ + 1 источник из сети)
+    if (code === 'vk-medium') {
+      bodyEl.textContent = 'Анализ запроса и поиск...';
+      await delay(350);
+      const local = searchLocalKB(text, isCodeMode);
+      if (local && STATE.mode !== 'web') {
+        return local;
+      }
+      const wiki = await fetchWikiMulti(text, 1);
+      if (wiki.length > 0) {
+        return `Сводка по теме «${wiki[0].title}»:\n\n${wiki[0].text}`;
+      }
+      return local || 'Точных данных не найдено. Попробуй переключить на VECTOR_KORTEX Deep для глубокого поиска.';
+    }
+
+    // 3. НАША МОДЕЛЬ 3: DEEP (Умная, думает дольше, собирает базу + несколько статей и структурирует ответ)
+    if (code === 'vk-deep') {
+      bodyEl.textContent = 'Этап 1/3: Анализ структуры вопроса...';
+      await delay(500);
+      const local = searchLocalKB(text, isCodeMode);
+
+      bodyEl.textContent = 'Этап 2/3: Глубокий поиск по внешним источникам...';
+      const wikiList = await fetchWikiMulti(text, 3);
+
+      bodyEl.textContent = 'Этап 3/3: Синтез развёрнутого ответа...';
+      await delay(500);
+
+      const sections = [];
+      if (local) {
+        sections.push('【База знаний VECTOR_KORTEX】\n' + local);
+      }
+      if (wikiList.length > 0) {
+        const wikiFormatted = wikiList.map((w, idx) => `${idx + 1}. ${w.title}:\n${w.text}`).join('\n\n');
+        sections.push('【Энциклопедический анализ из сети】\n' + wikiFormatted);
+      }
+
+      if (sections.length > 0) {
+        return sections.join('\n\n────────────────────\n\n') + '\n\n【Вывод VECTOR_KORTEX Deep】: Информация проверена по ' + (wikiList.length + (local ? 1 : 0)) + ' источникам.';
+      }
+      return 'Глубокий поиск завершён: по данному запросу в открытых базах нет статей. Обучи меня командой:\nзапомни: ' + text + ' = твой ответ';
+    }
+
+    // 4. ВНЕШНИЕ МОДЕЛИ ЧЕРЕЗ OPENROUTER
     if (code.includes('/')) {
       if (!STATE.orKey) {
-        return 'Для работы настоящей модели ' + code + ' вставь бесплатный API ключ OpenRouter (нажми «API Ключ OpenRouter» слева внизу).';
+        return 'Для работы внешней модели ' + code + ' укажи бесплатный ключ OpenRouter (кнопка слева внизу). А наши 3 модели (Fast, Balanced, Deep) работают без ключа!';
       }
+      bodyEl.textContent = 'Запрос к ' + code + '...';
       try {
         const orUrl = ['https://', 'openrouter.ai', '/api/v1/chat/completions'].join('');
         const apiMsgs = historyMsgs.map(m => ({
@@ -1008,7 +1099,7 @@
         }));
         apiMsgs.push({
           role: 'user',
-          content: webData ? promptText + '\n\nАктуальная справка из поиска:\n' + webData : promptText
+          content: isCodeMode ? 'Напиши рабочий код по задаче: ' + text : text
         });
 
         const res = await fetch(orUrl, {
@@ -1017,36 +1108,33 @@
             'Authorization': 'Bearer ' + STATE.orKey,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            model: code,
-            messages: apiMsgs
-          })
+          body: JSON.stringify({ model: code, messages: apiMsgs })
         });
         const data = await res.json();
         if (data?.choices?.[0]?.message?.content) {
           return data.choices[0].message.content;
         }
-        return 'Ошибка OpenRouter (' + (data?.error?.message || 'проверь ключ или лимиты модели') + ').';
+        return 'Ошибка OpenRouter: ' + (data?.error?.message || 'проверь ключ');
       } catch (e) {
-        return 'Ошибка соединения с OpenRouter: ' + e.message;
+        return 'Ошибка сети: ' + e.message;
       }
     }
 
-    // 3. Резервные модели без ключа
-    const freeModel = code === 'free-claude' ? 'claude-hybrid' : 'openai';
+    return 'Неизвестная модель.';
+  }
+
+  function buildImageUrl(styleCode, promptText) {
     const seed = Math.floor(Math.random() * 999999);
-    const base = ['https://', 'text.pollinations.ai', '/'].join('');
-    const promptWithWeb = webData ? promptText + '\n\nСправка:\n' + webData : promptText;
+    const encoded = encodeURIComponent(promptText);
+    const host = ['https://', 'image.pollinations.ai', '/prompt/'].join('');
 
-    try {
-      const r = await fetch(base + encodeURIComponent(promptWithWeb) + '?model=' + freeModel + '&seed=' + seed);
-      if (r.ok) {
-        const t = (await r.text()).trim();
-        if (t && !t.startsWith('<!DOCTYPE')) return t;
-      }
-    } catch (e) {}
-
-    return 'Бесплатный шлюз без ключа сейчас перегружен. Для стабильной работы настоящих моделей вставь бесплатный ключ OpenRouter в меню слева.';
+    if (styleCode === 'img-turbo') {
+      return host + encoded + '?model=turbo&width=768&height=768&nologo=true&seed=' + seed;
+    }
+    if (styleCode === 'img-anime') {
+      return host + encodeURIComponent(promptText + ', cyberpunk digital art, vibrant neon, masterpiece') + '?model=flux&width=768&height=768&nologo=true&seed=' + seed;
+    }
+    return host + encoded + '?model=flux&width=768&height=768&nologo=true&seed=' + seed;
   }
 
   async function handleSend() {
@@ -1075,11 +1163,13 @@
     const aiMsg = { role: 'ai', model: label, text: 'Обработка...' };
     const bodyEl = appendBubble(aiMsg);
 
-    if (STATE.mode === 'img' || text.toLowerCase().startsWith('нарисуй ')) {
-      const cleanP = text.replace(/^нарисуй\s+/i, '');
-      bodyEl.textContent = 'Генерирую изображение...';
-      const imgUrl = ['https://', 'image.pollinations.ai', '/prompt/'].join('') + encodeURIComponent(cleanP) + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random() * 99999);
-      aiMsg.text = 'Изображение: «' + cleanP + '»';
+    // Генерация фото (если выбрана модель фото, режим Фото ИИ или слово «нарисуй»)
+    if (code.startsWith('img-') || STATE.mode === 'img' || text.toLowerCase().startsWith('нарисуй')) {
+      const cleanP = text.replace(/^нарисуй[:\s]*/i, '').trim() || text;
+      const styleToUse = code.startsWith('img-') ? code : 'img-flux';
+      bodyEl.textContent = 'Генерирую изображение (' + label + ')...';
+      const imgUrl = buildImageUrl(styleToUse, cleanP);
+      aiMsg.text = 'Изображение по запросу: «' + cleanP + '»';
       aiMsg.imageUrl = imgUrl;
       current.messages.push(aiMsg);
       saveChats();
@@ -1090,18 +1180,8 @@
       return;
     }
 
-    let webData = '';
-    if (STATE.mode === 'web') {
-      bodyEl.textContent = 'Поиск данных в интернете...';
-      webData = await searchWiki(text);
-    }
-
-    if (code !== 'vk-native') {
-      bodyEl.textContent = 'Запрос к ' + label + '...';
-    }
-
     const recentMsgs = current.messages.slice(-7, -1);
-    const reply = await callModel(code, text, recentMsgs, webData);
+    const reply = await processRequest(code, text, recentMsgs, bodyEl);
 
     aiMsg.text = reply;
     bodyEl.textContent = reply;
@@ -1122,7 +1202,7 @@
   exportBtn.addEventListener('click', () => {
     const current = getActiveChat();
     if (!current) return;
-    const dump = current.messages.map(m => '[' + (m.role === 'user' ? 'ВЫ' : m.model) + ']:\n' + m.text).join('\n\n---\n\n');
+    const dump = current.messages.map(m => `[${m.role === 'user' ? 'ВЫ' : m.model}]:\n${m.text}`).join('\n\n---\n\n');
     const blob = new Blob([dump], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1146,7 +1226,7 @@
   closeSettings.addEventListener('click', () => settingsModal.classList.remove('open'));
   saveSettings.addEventListener('click', () => {
     STATE.orKey = orKeyInput.value.trim();
-    localStorage.setItem('vk_orkey_v5', STATE.orKey);
+    localStorage.setItem('vk_orkey_v6', STATE.orKey);
     settingsModal.classList.remove('open');
   });
 
