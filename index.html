@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VECTOR_KORTEX // OS v6.0</title>
+<title>VECTOR_KORTEX // OS v7.0</title>
 <style>
   :root {
     --bg: #06080c;
@@ -15,7 +15,6 @@
     --accent-dim: rgba(16, 185, 129, 0.14);
     --blue: #3b82f6;
     --purple: #8b5cf6;
-    --amber: #f59e0b;
     --text: #f1f5f9;
     --muted: #94a3b8;
     --danger: #ef4444;
@@ -234,13 +233,6 @@
     gap: 8px;
   }
 
-  .kb-counter {
-    font-size: 11px;
-    color: var(--accent);
-    text-align: center;
-    font-family: monospace;
-  }
-
   .settings-btn {
     width: 100%;
     padding: 9px;
@@ -350,7 +342,7 @@
     padding: 13px 16px;
     border-radius: 16px;
     font-size: 15px;
-    line-height: 1.52;
+    line-height: 1.55;
     white-space: pre-wrap;
     word-wrap: break-word;
   }
@@ -405,6 +397,17 @@
     margin-top: 8px;
     display: block;
     border: 1px solid var(--border);
+  }
+
+  .thought-box {
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(0, 0, 0, 0.28);
+    border-left: 2px solid var(--purple);
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-family: 'Courier New', monospace;
   }
 
   .input-wrap {
@@ -465,7 +468,7 @@
     font-weight: 600;
     outline: none;
     cursor: pointer;
-    max-width: 265px;
+    max-width: 275px;
   }
 
   .mic-btn {
@@ -560,7 +563,7 @@
   </div>
   <div class="boot-title">VECTOR_KORTEX OS</div>
   <div class="boot-bar-wrap"><div class="boot-bar" id="bootBar"></div></div>
-  <div class="boot-log" id="bootLog">Загрузка томов знаний...</div>
+  <div class="boot-log" id="bootLog">Подключение нейросетевого ядра...</div>
 </div>
 
 <aside class="sidebar" id="sidebar">
@@ -573,7 +576,6 @@
   </div>
   <div class="chat-list" id="chatList"></div>
   <div class="side-bottom">
-    <div class="kb-counter" id="kbCounter">База знаний: загрузка...</div>
     <button type="button" class="settings-btn" id="exportBtn">Скачать чат (.txt)</button>
     <button type="button" class="settings-btn" id="openSettings">Ключ OpenRouter (опционально)</button>
   </div>
@@ -583,33 +585,33 @@
   <header>
     <button type="button" class="menu-toggle" id="menuToggle">☰</button>
     <div class="mode-pills">
-      <button type="button" class="pill active" data-mode="auto">Чат</button>
+      <button type="button" class="pill active" data-mode="auto">Свободный чат</button>
       <button type="button" class="pill" data-mode="code">Программирование</button>
       <button type="button" class="pill" data-mode="web">Поиск в сети</button>
       <button type="button" class="pill" data-mode="img">Фото ИИ</button>
     </div>
-    <div style="font-size:11px; color:var(--accent); font-family:monospace;">OS v6.0</div>
+    <div style="font-size:11px; color:var(--accent); font-family:monospace;">NEURAL v7.0</div>
   </header>
 
   <div id="chat"></div>
 
   <div class="input-wrap">
     <div class="composer">
-      <textarea id="prompt" placeholder="Напиши запрос, задачу по коду или описание фото..."></textarea>
+      <textarea id="prompt" placeholder="Задай любой вопрос своими словами..."></textarea>
       <div class="composer-bar">
         <div class="left-tools">
           <select id="modelSelect" class="model-select">
-            <optgroup label="Наши 3 модели VECTOR_KORTEX">
-              <option value="vk-fast">VECTOR_KORTEX Fast (Омега-быстрый, простой)</option>
-              <option value="vk-medium" selected>VECTOR_KORTEX Balanced (Средний + Сеть)</option>
-              <option value="vk-deep">VECTOR_KORTEX Deep (Умный, глубокий анализ)</option>
+            <optgroup label="Наши 3 нейросети VECTOR_KORTEX (Без ключа)">
+              <option value="vk-fast">VECTOR_KORTEX Fast (Быстрая, краткая)</option>
+              <option value="vk-medium" selected>VECTOR_KORTEX Balanced (Умная + Контекст)</option>
+              <option value="vk-deep">VECTOR_KORTEX Deep (Глубокое мышление + Сеть)</option>
             </optgroup>
-            <optgroup label="Генераторы Фото (Бесплатно без ключей)">
-              <option value="img-flux">Фото: Flux Realism (Высокое качество)</option>
-              <option value="img-turbo">Фото: SDXL Turbo (Быстрая генерация)</option>
-              <option value="img-anime">Фото: Cyber & Art Style</option>
+            <optgroup label="Генераторы Фото (Без ключа)">
+              <option value="img-flux">Фото: Flux Realism</option>
+              <option value="img-turbo">Фото: SDXL Turbo (Быстрое)</option>
+              <option value="img-anime">Фото: Cyber & Digital Art</option>
             </optgroup>
-            <optgroup label="Внешние модели (через твой ключ OpenRouter)">
+            <optgroup label="Внешние модели (по ключу OpenRouter)">
               <option value="deepseek/deepseek-r1:free">DeepSeek R1 (Рассуждающая)</option>
               <option value="qwen/qwen-2.5-72b-instruct:free">Qwen 2.5 72B Instruct</option>
               <option value="meta-llama/llama-3.3-70b-instruct:free">Meta Llama 3.3 70B</option>
@@ -626,13 +628,13 @@
 
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
-    <h2>Настройки внешних API</h2>
+    <h2>Настройки OpenRouter API</h2>
     <div>
       <label>Бесплатный ключ OpenRouter (sk-or-v1-...)</label>
       <input type="password" id="orKeyInput" placeholder="sk-or-v1-...">
     </div>
     <div style="font-size:12px; color:var(--muted); line-height:1.4;">
-      Наши 3 модели (Fast, Balanced, Deep) и все 3 генератора фото работают бесплатно без ключей. Ключ нужен только для DeepSeek R1 / Qwen 72B.
+      Все 3 нейросети VECTOR_KORTEX (Fast, Balanced, Deep) и генераторы фото работают сразу без ключа. Ключ нужен только если хочешь напрямую вызывать DeepSeek R1 или Qwen 72B через OpenRouter.
     </div>
     <div class="modal-btns">
       <button type="button" class="settings-btn" style="width:auto;" id="closeSettings">Закрыть</button>
@@ -641,34 +643,16 @@
   </div>
 </div>
 
-<!-- Подключение томов огромной базы знаний -->
-<script>window.VK_VOLUMES = [];</script>
-<script src="kb.js"></script>
-<script src="kb_part1.js"></script>
-<script src="kb_part2.js"></script>
-<script src="kb_part3.js"></script>
 <script>
 (function () {
   const bootScreen = document.getElementById('bootScreen');
   const bootBar = document.getElementById('bootBar');
   const bootLog = document.getElementById('bootLog');
-  const kbCounter = document.getElementById('kbCounter');
-
-  // Объединяем все подключённые тома знаний в единую базу
-  const MASTER_KB = [];
-  if (Array.isArray(window.VK_KB)) MASTER_KB.push(...window.VK_KB);
-  if (Array.isArray(window.VK_VOLUMES)) {
-    window.VK_VOLUMES.forEach(vol => {
-      if (Array.isArray(vol)) MASTER_KB.push(...vol);
-    });
-  }
-
-  kbCounter.textContent = 'База знаний: ' + MASTER_KB.length + ' тем (1–11 кл + Код)';
 
   const bootSteps = [
-    [35, 'Инициализация 3 ядер VECTOR_KORTEX...'],
-    [75, 'Загружено тем в память: ' + MASTER_KB.length],
-    [100, 'Система OS v6.0 готова']
+    [35, 'Загрузка нейросетевых модулей...'],
+    [75, 'Калибровка режимов Fast / Balanced / Deep...'],
+    [100, 'VECTOR_KORTEX OS v7.0 готов']
   ];
   let bIdx = 0;
   const bTimer = setInterval(() => {
@@ -678,158 +662,15 @@
       bIdx++;
     } else {
       clearInterval(bTimer);
-      setTimeout(() => bootScreen.classList.add('hidden'), 200);
+      setTimeout(() => bootScreen.classList.add('hidden'), 180);
     }
-  }, 180);
+  }, 160);
 
-  let learnedFacts = JSON.parse(localStorage.getItem('vk_learned_v6') || '[]');
-  let userName = localStorage.getItem('vk_username_v6') || '';
-
-  function stemRu(word) {
-    let w = word.toLowerCase().replace(/ё/g, 'е');
-    if (w.length <= 3) return w;
-    const sufList = ['иями', 'ями', 'ами', 'ого', 'его', 'ому', 'ему', 'ыми', 'ими', 'ая', 'яя', 'ое', 'ее', 'ые', 'ие', 'ой', 'ей', 'ый', 'ий', 'ать', 'ять', 'еть', 'ить', 'ов', 'ев', 'ах', 'ях', 'а', 'я', 'о', 'е', 'у', 'ю', 'ы', 'и', 'ь'];
-    for (let i = 0; i < sufList.length; i++) {
-      if (w.endsWith(sufList[i]) && w.length - sufList[i].length >= 3) {
-        return w.slice(0, -sufList[i].length);
-      }
-    }
-    return w;
-  }
-
-  function solveMath(raw) {
-    const str = raw.toLowerCase().replace(/=/g, ' ').replace(/,/g, '.').replace(/[+*/()-]/g, ' $& ').replace(/[?!/;:]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!str) return null;
-    const words = str.split(' ');
-    const nums = {
-      'ноль': 0, 'zero': 0, 'один': 1, 'одна': 1, 'one': 1, 'два': 2, 'две': 2, 'two': 2,
-      'три': 3, 'three': 3, 'четыре': 4, 'four': 4, 'пять': 5, 'five': 5, 'шесть': 6, 'six': 6,
-      'семь': 7, 'seven': 7, 'восемь': 8, 'eight': 8, 'девять': 9, 'nine': 9, 'десять': 10, 'ten': 10,
-      'одиннадцать': 11, 'двенадцать': 12, 'тринадцать': 13, 'четырнадцать': 14, 'пятнадцать': 15,
-      'шестнадцать': 16, 'семнадцать': 17, 'восемнадцать': 18, 'девятнадцать': 19,
-      'двадцать': 20, 'тридцать': 30, 'сорок': 40, 'пятьдесят': 50, 'шестьдесят': 60,
-      'семьдесят': 70, 'восемьдесят': 80, 'девяносто': 90, 'сто': 100, 'двести': 200,
-      'триста': 300, 'четыреста': 400, 'пятьсот': 500, 'тысяча': 1000
-    };
-    const ops = {
-      '+': '+', 'плюс': '+', 'прибавить': '+', 'plus': '+',
-      '-': '-', 'минус': '-', 'отнять': '-', 'minus': '-',
-      '*': '*', 'х': '*', 'x': '*', 'умножить': '*', 'times': '*',
-      '/': '/', 'разделить': '/', 'делить': '/', 'divided': '/'
-    };
-
-    const formula = [];
-    for (let i = 0; i < words.length; i++) {
-      const w = words[i].replace(/\.$/, '');
-      if (w !== '' && !isNaN(Number(w))) {
-        const n = Number(w);
-        if (formula.length > 0 && typeof formula[formula.length - 1] === 'number') formula[formula.length - 1] += n;
-        else formula.push(n);
-      } else if (nums[w] !== undefined) {
-        const n = nums[w];
-        if (formula.length > 0 && typeof formula[formula.length - 1] === 'number') formula[formula.length - 1] += n;
-        else formula.push(n);
-      } else if (ops[w] !== undefined) {
-        if (formula.length > 0 && typeof formula[formula.length - 1] === 'number') formula.push(ops[w]);
-      }
-    }
-
-    if (formula.length >= 3 && typeof formula[formula.length - 1] === 'string') formula.pop();
-    if (formula.length < 3) return null;
-
-    const expr = formula.join(' ');
-    const pass1 = [formula[0]];
-    for (let i = 1; i < formula.length; i += 2) {
-      const op = formula[i];
-      const nxt = formula[i + 1];
-      if (op === '*') pass1[pass1.length - 1] *= nxt;
-      else if (op === '/') {
-        if (nxt === 0) return 'Ошибка: деление на ноль запрещено.';
-        pass1[pass1.length - 1] /= nxt;
-      } else pass1.push(op, nxt);
-    }
-
-    let total = pass1[0];
-    for (let i = 1; i < pass1.length; i += 2) {
-      if (pass1[i] === '+') total += pass1[i + 1];
-      else if (pass1[i] === '-') total -= pass1[i + 1];
-    }
-
-    if (!isFinite(total)) return null;
-    const resVal = Number.isInteger(total) ? total : Number(total.toFixed(4));
-    return expr + ' = ' + resVal;
-  }
-
-  function searchLocalKB(text, forceCodeOnly) {
-    const low = text.toLowerCase().trim();
-
-    if (low.includes('пароль') || low.includes('password')) {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
-      let pass = '';
-      for (let i = 0; i < 16; i++) pass += chars[Math.floor(Math.random() * chars.length)];
-      return 'Сгенерированный пароль: ' + pass;
-    }
-
-    const nameMatch = low.match(/меня зовут\s+([а-яёa-z0-9_-]+)/i);
-    if (nameMatch) {
-      userName = nameMatch[1][0].toUpperCase() + nameMatch[1].slice(1);
-      localStorage.setItem('vk_username_v6', userName);
-      return 'Приятно познакомиться, ' + userName + '! Имя сохранено.';
-    }
-    if (low.includes('как меня зовут')) {
-      return userName ? 'Тебя зовут ' + userName + '.' : 'Ты ещё не называл имя. Напиши: «меня зовут ...».';
-    }
-    if (low.startsWith('запомни:')) {
-      const parts = text.slice(8).split('=');
-      if (parts.length === 2 && parts[0].trim() && parts[1].trim()) {
-        learnedFacts.push({ tags: parts[0].trim().toLowerCase(), ans: parts[1].trim(), cat: 'custom' });
-        localStorage.setItem('vk_learned_v6', JSON.stringify(learnedFacts));
-        return 'Записал в память: «' + parts[0].trim() + '» → «' + parts[1].trim() + '».';
-      }
-      return 'Формат обучения: запомни: вопрос = ответ';
-    }
-
-    const math = solveMath(text);
-    if (math) return math;
-
-    const now = new Date();
-    if (low.includes('время') || low.includes('который час')) return 'Время: ' + now.toLocaleTimeString('ru-RU');
-    if (low.includes('дата') || low.includes('какое число')) return 'Дата: ' + now.toLocaleDateString('ru-RU');
-
-    let allDocs = learnedFacts.concat(MASTER_KB);
-    if (forceCodeOnly) {
-      const codeDocs = allDocs.filter(d => d.cat === 'code' || /python|js|html|css|lua|c\+\+|код|скрипт|функц|цикл/.test(d.tags));
-      if (codeDocs.length > 0) allDocs = codeDocs;
-    }
-
-    const qTokens = low.replace(/[^a-zа-я0-9+#\s]/g, ' ').split(/\s+/).filter(w => w.length >= 2).map(stemRu);
-    if (!qTokens.length) return null;
-
-    let bestScore = 0;
-    let bestAns = null;
-    for (let i = 0; i < allDocs.length; i++) {
-      const docTokens = (allDocs[i].tags + ' ' + allDocs[i].ans).toLowerCase().replace(/[^a-zа-я0-9+#\s]/g, ' ').split(/\s+/).map(stemRu);
-      let hits = 0;
-      for (let j = 0; j < qTokens.length; j++) {
-        if (docTokens.includes(qTokens[j])) hits++;
-      }
-      const score = hits / Math.sqrt(qTokens.length * docTokens.length);
-      if (score > bestScore) {
-        bestScore = score;
-        bestAns = allDocs[i].ans;
-      }
-    }
-    if (bestScore >= 0.11 && bestAns) {
-      return userName ? userName + ', ' + bestAns[0].toLowerCase() + bestAns.slice(1) : bestAns;
-    }
-    return null;
-  }
-
-  // Поиск по Википедии (1 или несколько статей для Deep режима)
-  async function fetchWikiMulti(query, limit) {
+  // Живой поиск в интернете через Википедию для обогащения мыслей нейросети
+  async function fetchWikiContext(query, limit) {
     const isRu = /[а-яА-Я]/.test(query);
     const langs = isRu ? ['ru', 'en'] : ['en', 'ru'];
-    const collected = [];
+    const results = [];
 
     for (let i = 0; i < langs.length; i++) {
       const l = langs[i];
@@ -844,20 +685,60 @@
           const sr = await fetch(sumUrl);
           const sd = await sr.json();
           if (sd?.extract) {
-            collected.push({ title: title, text: sd.extract });
+            results.push(title + ': ' + sd.extract);
           }
         }
-        if (collected.length > 0) break;
+        if (results.length > 0) break;
       } catch (e) {}
     }
-    return collected;
+    return results.join('\n\n');
+  }
+
+  // Реальный вызов генеративной нейросети (LLM) с резервными каналами
+  async function generateNeuralThought(messagesArr, backendModel) {
+    const seed = Math.floor(Math.random() * 999999);
+    const host = ['https://', 'text.pollinations.ai', '/'].join('');
+
+    // Канал 1: POST OpenAI-совместимый формат (сохраняет всю историю переписки и системную роль)
+    try {
+      const resPost = await fetch(host, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: messagesArr,
+          model: backendModel,
+          seed: seed
+        })
+      });
+      if (resPost.ok) {
+        const txt = (await resPost.text()).trim();
+        if (txt && !txt.startsWith('<!DOCTYPE') && !txt.includes('502 Bad Gateway')) {
+          return txt;
+        }
+      }
+    } catch (e) {}
+
+    // Канал 2: Лёгкий GET-запрос (резервный канал на случай блокировки POST провайдером)
+    try {
+      const flatPrompt = messagesArr.map(m => (m.role === 'system' ? '[Инструкция]: ' : m.role === 'user' ? 'Человек: ' : 'ИИ: ') + m.content).join('\n');
+      const getUrl = host + encodeURIComponent(flatPrompt) + '?model=' + encodeURIComponent(backendModel) + '&seed=' + seed;
+      const resGet = await fetch(getUrl);
+      if (resGet.ok) {
+        const txtGet = (await resGet.text()).trim();
+        if (txtGet && !txtGet.startsWith('<!DOCTYPE') && !txtGet.includes('502 Bad Gateway')) {
+          return txtGet;
+        }
+      }
+    } catch (e) {}
+
+    return null;
   }
 
   const STATE = {
-    chats: JSON.parse(localStorage.getItem('vk_chats_v6') || '[]'),
+    chats: JSON.parse(localStorage.getItem('vk_chats_v7') || '[]'),
     activeChatId: null,
     mode: 'auto',
-    orKey: localStorage.getItem('vk_orkey_v6') || ''
+    orKey: localStorage.getItem('vk_orkey_v7') || ''
   };
 
   const sidebar = document.getElementById('sidebar');
@@ -879,7 +760,7 @@
   const orKeyInput = document.getElementById('orKeyInput');
 
   function saveChats() {
-    localStorage.setItem('vk_chats_v6', JSON.stringify(STATE.chats));
+    localStorage.setItem('vk_chats_v7', JSON.stringify(STATE.chats));
   }
 
   function getActiveChat() {
@@ -894,8 +775,8 @@
       messages: [
         {
           role: 'ai',
-          model: 'VECTOR_KORTEX // OS v6.0',
-          text: 'VECTOR_KORTEX OS v6.0 запущен. Выбирай одну из 3 наших моделей (Fast — мгновенно и просто, Balanced — средне с сетью, Deep — долгий глубокий анализ), режим Программирования или 3 генератора фото!'
+          model: 'VECTOR_KORTEX // NEURAL v7.0',
+          text: 'Привет! Я VECTOR_KORTEX v7.0. Теперь я не использую шаблоны — я действительно понимаю твои вопросы, рассуждаю, помню контекст беседы, пишу любой код и генерирую картинки. Спрашивай что угодно своими словами!'
         }
       ]
     });
@@ -1002,6 +883,13 @@
       bubble.appendChild(tag);
     }
 
+    if (msg.thought) {
+      const th = document.createElement('div');
+      th.className = 'thought-box';
+      th.textContent = msg.thought;
+      bubble.appendChild(th);
+    }
+
     const body = document.createElement('div');
     body.textContent = msg.text;
     bubble.appendChild(body);
@@ -1016,7 +904,7 @@
     row.appendChild(bubble);
     chatBox.appendChild(row);
     chatBox.scrollTop = chatBox.scrollHeight;
-    return body;
+    return { body, bubble };
   }
 
   function renderMessages() {
@@ -1026,101 +914,129 @@
     current.messages.forEach(m => appendBubble(m));
   }
 
-  function delay(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
-
-  async function processRequest(code, text, historyMsgs, bodyEl) {
+  async function runThinkingPipeline(code, text, historyMsgs, ui) {
     const isCodeMode = STATE.mode === 'code';
+    const isWebMode = STATE.mode === 'web';
 
-    // 1. НАША МОДЕЛЬ 1: FAST (Омега-быстрая, без сети, короткий ответ)
-    if (code === 'vk-fast') {
-      const local = searchLocalKB(text, isCodeMode);
-      if (local) {
-        const shortAns = local.split('\n')[0];
-        return shortAns.length > 180 ? shortAns.slice(0, 177) + '...' : shortAns;
-      }
-      return 'Быстрый ответ: в локальной памяти нет точного совпадения. Переключи на VECTOR_KORTEX Balanced или Deep!';
-    }
+    // Подготовка истории диалога (чтобы ИИ помнил контекст разговора)
+    const contextHistory = historyMsgs.slice(-8).map(m => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: m.text
+    }));
 
-    // 2. НАША МОДЕЛЬ 2: BALANCED (Средняя скорость, полный локальный ответ + 1 источник из сети)
-    if (code === 'vk-medium') {
-      bodyEl.textContent = 'Анализ запроса и поиск...';
-      await delay(350);
-      const local = searchLocalKB(text, isCodeMode);
-      if (local && STATE.mode !== 'web') {
-        return local;
-      }
-      const wiki = await fetchWikiMulti(text, 1);
-      if (wiki.length > 0) {
-        return `Сводка по теме «${wiki[0].title}»:\n\n${wiki[0].text}`;
-      }
-      return local || 'Точных данных не найдено. Попробуй переключить на VECTOR_KORTEX Deep для глубокого поиска.';
-    }
-
-    // 3. НАША МОДЕЛЬ 3: DEEP (Умная, думает дольше, собирает базу + несколько статей и структурирует ответ)
-    if (code === 'vk-deep') {
-      bodyEl.textContent = 'Этап 1/3: Анализ структуры вопроса...';
-      await delay(500);
-      const local = searchLocalKB(text, isCodeMode);
-
-      bodyEl.textContent = 'Этап 2/3: Глубокий поиск по внешним источникам...';
-      const wikiList = await fetchWikiMulti(text, 3);
-
-      bodyEl.textContent = 'Этап 3/3: Синтез развёрнутого ответа...';
-      await delay(500);
-
-      const sections = [];
-      if (local) {
-        sections.push('【База знаний VECTOR_KORTEX】\n' + local);
-      }
-      if (wikiList.length > 0) {
-        const wikiFormatted = wikiList.map((w, idx) => `${idx + 1}. ${w.title}:\n${w.text}`).join('\n\n');
-        sections.push('【Энциклопедический анализ из сети】\n' + wikiFormatted);
-      }
-
-      if (sections.length > 0) {
-        return sections.join('\n\n────────────────────\n\n') + '\n\n【Вывод VECTOR_KORTEX Deep】: Информация проверена по ' + (wikiList.length + (local ? 1 : 0)) + ' источникам.';
-      }
-      return 'Глубокий поиск завершён: по данному запросу в открытых базах нет статей. Обучи меня командой:\nзапомни: ' + text + ' = твой ответ';
-    }
-
-    // 4. ВНЕШНИЕ МОДЕЛИ ЧЕРЕЗ OPENROUTER
+    // 1. Внешние модели через ключ OpenRouter
     if (code.includes('/')) {
       if (!STATE.orKey) {
-        return 'Для работы внешней модели ' + code + ' укажи бесплатный ключ OpenRouter (кнопка слева внизу). А наши 3 модели (Fast, Balanced, Deep) работают без ключа!';
+        return { text: 'Чтобы запустить внешнюю модель ' + code + ', вставь бесплатный ключ OpenRouter в меню слева внизу. А наши 3 нейросети (Fast, Balanced, Deep) думают и отвечают прямо сейчас без ключа!' };
       }
-      bodyEl.textContent = 'Запрос к ' + code + '...';
+      ui.body.textContent = 'Обращаюсь к нейросети ' + code + '...';
       try {
         const orUrl = ['https://', 'openrouter.ai', '/api/v1/chat/completions'].join('');
-        const apiMsgs = historyMsgs.map(m => ({
-          role: m.role === 'user' ? 'user' : 'assistant',
-          content: m.text
-        }));
-        apiMsgs.push({
-          role: 'user',
-          content: isCodeMode ? 'Напиши рабочий код по задаче: ' + text : text
-        });
-
+        const msgs = [
+          {
+            role: 'system',
+            content: isCodeMode
+              ? 'Ты опытный разработчик. Пиши чистый, рабочий код с понятными объяснениями на языке пользователя.'
+              : 'Ты умный, живой и внимательный собеседник. Понимай суть вопроса и отвечай развёрнуто и естественно.'
+          },
+          ...contextHistory,
+          { role: 'user', content: text }
+        ];
         const res = await fetch(orUrl, {
           method: 'POST',
           headers: {
             'Authorization': 'Bearer ' + STATE.orKey,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ model: code, messages: apiMsgs })
+          body: JSON.stringify({ model: code, messages: msgs })
         });
         const data = await res.json();
         if (data?.choices?.[0]?.message?.content) {
-          return data.choices[0].message.content;
+          return { text: data.choices[0].message.content };
         }
-        return 'Ошибка OpenRouter: ' + (data?.error?.message || 'проверь ключ');
+        return { text: 'Ошибка OpenRouter: ' + (data?.error?.message || 'проверь ключ') };
       } catch (e) {
-        return 'Ошибка сети: ' + e.message;
+        return { text: 'Ошибка соединения с OpenRouter: ' + e.message };
       }
     }
 
-    return 'Неизвестная модель.';
+    // 2. НАША МОДЕЛЬ 1: VECTOR_KORTEX FAST (Омега-быстрая нейросеть, короткие живые ответы)
+    if (code === 'vk-fast') {
+      ui.body.textContent = 'Думаю...';
+      const sysFast = isCodeMode
+        ? 'Ты быстрый помощник программиста. Дай сразу рабочий код без лишних вступлений. Отвечай на русском.'
+        : 'Ты быстрый и живой ИИ-собеседник. Отвечай максимально коротко, чётко и по сути (1–3 предложения), как живой человек. Отвечай на русском.';
+      const msgs = [{ role: 'system', content: sysFast }, ...contextHistory.slice(-4), { role: 'user', content: text }];
+      const ans = await generateNeuralThought(msgs, 'mistral');
+      if (ans) return { text: ans };
+      return { text: 'Нейрошлюз сейчас перегружен. Попробуй отправить запрос ещё раз или переключись на Balanced.' };
+    }
+
+    // 3. НАША МОДЕЛЬ 2: VECTOR_KORTEX BALANCED (Средняя: понимает контекст + при необходимости ищет в сети)
+    if (code === 'vk-medium') {
+      let webInfo = '';
+      if (isWebMode || text.length > 10) {
+        ui.body.textContent = 'Анализирую вопрос и проверяю факты в сети...';
+        webInfo = await fetchWikiContext(text, 1);
+      } else {
+        ui.body.textContent = 'Формулирую мысль...';
+      }
+
+      const sysMed = isCodeMode
+        ? 'Ты сильный инженер-программист VECTOR_KORTEX. Пиши продуманный, хорошо оформленный код и кратко объясняй, как он работает. Отвечай на русском.'
+        : 'Ты умный, естественный и дружелюбный ИИ VECTOR_KORTEX. Понимай скрытый смысл вопроса, поддерживай живой диалог, рассуждай логично и без канцелярита. Отвечай на русском.';
+
+      const userContent = webInfo
+        ? text + '\n\n[Факты из интернета для точности, используй только если подходят по смыслу]:\n' + webInfo
+        : text;
+
+      const msgs = [{ role: 'system', content: sysMed }, ...contextHistory, { role: 'user', content: userContent }];
+      const ans = await generateNeuralThought(msgs, 'openai');
+      if (ans) return { text: ans };
+      if (webInfo) return { text: 'Нейросеть временно занята, но вот что я нашёл в сети по твоему вопросу:\n\n' + webInfo };
+      return { text: 'Не удалось связаться с нейросетевым сервером. Нажми «Отправить» ещё раз.' };
+    }
+
+    // 4. НАША МОДЕЛЬ 3: VECTOR_KORTEX DEEP (Умная: двухэтапное глубокое мышление + поиск по 3 источникам)
+    if (code === 'vk-deep') {
+      ui.body.textContent = 'Шаг 1/3: Глубокий анализ задачи и поиск фактов...';
+      const webInfo = await fetchWikiContext(text, 3);
+
+      ui.body.textContent = 'Шаг 2/3: Строю цепочку рассуждений...';
+      const thinkPrompt = [
+        {
+          role: 'system',
+          content: 'Проведи краткий внутренний разбор вопроса пользователя (3-4 коротких тезиса: в чём суть вопроса, какие нюансы учесть и как лучше ответить). Пиши на русском.'
+        },
+        { role: 'user', content: text }
+      ];
+      const thoughtProcess = await generateNeuralThought(thinkPrompt, 'deepseek');
+
+      ui.body.textContent = 'Шаг 3/3: Формирую глубокий, продуманный ответ...';
+      const sysDeep = isCodeMode
+        ? 'Ты ведущий архитектор программного обеспечения VECTOR_KORTEX Deep. Продумай архитектуру, краевые случаи, напиши идеальный код и подробно разбери его работу. Отвечай на русском.'
+        : 'Ты глубоко мыслящий интеллектуальный ассистент VECTOR_KORTEX Deep уровня Claude/GPT-4. Разбери вопрос всесторонне, приведи примеры, объясни причины и следствия живым, понятным языком. Отвечай на русском.';
+
+      const finalUserPrompt = [
+        'Вопрос пользователя: ' + text,
+        thoughtProcess ? 'Мои предварительные размышления:\n' + thoughtProcess : '',
+        webInfo ? 'Найденные материалы в интернете:\n' + webInfo : ''
+      ].filter(Boolean).join('\n\n');
+
+      const finalMsgs = [{ role: 'system', content: sysDeep }, ...contextHistory, { role: 'user', content: finalUserPrompt }];
+      const finalAns = await generateNeuralThought(finalMsgs, 'openai');
+
+      if (finalAns) {
+        return {
+          thought: thoughtProcess ? 'Ход мыслей VECTOR_KORTEX Deep:\n' + thoughtProcess : '',
+          text: finalAns
+        };
+      }
+      if (webInfo) return { text: 'Вот глубокая сводка по найденным материалам:\n\n' + webInfo };
+      return { text: 'Сервер глубокого анализа сейчас перегружен. Повтори запрос через пару секунд.' };
+    }
+
+    return { text: 'Выбери модель в списке внизу.' };
   }
 
   function buildImageUrl(styleCode, promptText) {
@@ -1160,14 +1076,13 @@
     const label = modelSelect.options[modelSelect.selectedIndex].text;
     const code = modelSelect.value;
 
-    const aiMsg = { role: 'ai', model: label, text: 'Обработка...' };
-    const bodyEl = appendBubble(aiMsg);
+    const aiMsg = { role: 'ai', model: label, text: 'Думаю...' };
+    const ui = appendBubble(aiMsg);
 
-    // Генерация фото (если выбрана модель фото, режим Фото ИИ или слово «нарисуй»)
     if (code.startsWith('img-') || STATE.mode === 'img' || text.toLowerCase().startsWith('нарисуй')) {
       const cleanP = text.replace(/^нарисуй[:\s]*/i, '').trim() || text;
       const styleToUse = code.startsWith('img-') ? code : 'img-flux';
-      bodyEl.textContent = 'Генерирую изображение (' + label + ')...';
+      ui.body.textContent = 'Рисую изображение (' + label + ')...';
       const imgUrl = buildImageUrl(styleToUse, cleanP);
       aiMsg.text = 'Изображение по запросу: «' + cleanP + '»';
       aiMsg.imageUrl = imgUrl;
@@ -1180,13 +1095,14 @@
       return;
     }
 
-    const recentMsgs = current.messages.slice(-7, -1);
-    const reply = await processRequest(code, text, recentMsgs, bodyEl);
+    const recentMsgs = current.messages.slice(-9, -1);
+    const result = await runThinkingPipeline(code, text, recentMsgs, ui);
 
-    aiMsg.text = reply;
-    bodyEl.textContent = reply;
+    aiMsg.text = result.text;
+    if (result.thought) aiMsg.thought = result.thought;
     current.messages.push(aiMsg);
     saveChats();
+    renderMessages();
 
     promptInput.disabled = false;
     sendBtn.disabled = false;
@@ -1226,7 +1142,7 @@
   closeSettings.addEventListener('click', () => settingsModal.classList.remove('open'));
   saveSettings.addEventListener('click', () => {
     STATE.orKey = orKeyInput.value.trim();
-    localStorage.setItem('vk_orkey_v6', STATE.orKey);
+    localStorage.setItem('vk_orkey_v7', STATE.orKey);
     settingsModal.classList.remove('open');
   });
 
