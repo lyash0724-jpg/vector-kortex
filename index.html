@@ -3,17 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VECTOR_KORTEX // OS v3.1</title>
+<title>VECTOR_KORTEX // OS v4.0</title>
 <style>
   :root {
-    --bg: #07090d;
-    --sidebar: #0c0f16;
-    --panel: #10141d;
-    --card: #171c28;
-    --border: #242b3d;
+    --bg: #06080c;
+    --sidebar: #0b0e15;
+    --panel: #0f131c;
+    --card: #161b27;
+    --border: #232a3b;
     --accent: #10b981;
     --accent-dim: rgba(16, 185, 129, 0.14);
     --blue: #3b82f6;
+    --purple: #8b5cf6;
     --text: #f1f5f9;
     --muted: #94a3b8;
     --danger: #ef4444;
@@ -35,6 +36,102 @@
     overflow: hidden;
   }
 
+  /* Анимация загрузки системы */
+  #bootScreen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #111827 0%, #05070b 100%);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+
+  #bootScreen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .boot-avatar-wrap {
+    position: relative;
+    width: 116px;
+    height: 116px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .boot-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: var(--accent);
+    border-right-color: var(--blue);
+    animation: spin 1.2s linear infinite;
+  }
+
+  .boot-ring-inner {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-bottom-color: var(--purple);
+    animation: spinRev 1.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes spinRev {
+    to { transform: rotate(-360deg); }
+  }
+
+  .boot-avatar {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.35);
+  }
+
+  .boot-title {
+    font-family: 'Courier New', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    background: linear-gradient(90deg, #34d399, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .boot-bar-wrap {
+    width: 240px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .boot-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    transition: width 0.25s ease;
+  }
+
+  .boot-log {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Боковая панель */
   .sidebar {
     width: 270px;
     background: var(--sidebar);
@@ -71,18 +168,18 @@
     gap: 10px;
   }
 
-  .brand-dot {
-    width: 11px;
-    height: 11px;
+  .brand-avatar {
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
+    object-fit: cover;
+    border: 1px solid rgba(16, 185, 129, 0.5);
   }
 
   .brand-box span {
     font-family: 'Courier New', monospace;
     font-weight: 700;
-    font-size: 16px;
+    font-size: 15px;
     letter-spacing: 0.05em;
   }
 
@@ -148,11 +245,14 @@
   .side-bottom {
     padding: 12px;
     border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .settings-btn {
     width: 100%;
-    padding: 10px;
+    padding: 9px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -173,7 +273,7 @@
 
   header {
     padding: 12px 16px;
-    background: #0d1017;
+    background: #0c0f16;
     border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
@@ -237,14 +337,25 @@
     max-width: 860px;
     width: 100%;
     margin: 0 auto;
+    align-items: flex-start;
   }
 
   .msg-row.user {
     justify-content: flex-end;
   }
 
+  .msg-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
   .bubble {
-    max-width: 84%;
+    max-width: 82%;
     padding: 13px 16px;
     border-radius: 16px;
     font-size: 15px;
@@ -257,14 +368,19 @@
     font-size: 11px;
     font-family: monospace;
     color: var(--accent);
-    margin-bottom: 5px;
+    margin-bottom: 6px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
-  .speak-btn {
+  .msg-tools {
+    display: flex;
+    gap: 5px;
+  }
+
+  .mini-btn {
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid var(--border);
     color: var(--muted);
@@ -272,6 +388,11 @@
     padding: 2px 7px;
     font-size: 11px;
     cursor: pointer;
+  }
+
+  .mini-btn:hover {
+    color: #fff;
+    border-color: var(--accent);
   }
 
   .user .bubble {
@@ -296,7 +417,7 @@
 
   .input-wrap {
     padding: 12px 16px 14px;
-    background: #0d1017;
+    background: #0c0f16;
     border-top: 1px solid var(--border);
   }
 
@@ -343,7 +464,7 @@
   }
 
   .model-select {
-    background: #0f131c;
+    background: #0e121b;
     border: 1px solid var(--border);
     color: var(--text);
     padding: 7px 10px;
@@ -352,11 +473,11 @@
     font-weight: 600;
     outline: none;
     cursor: pointer;
-    max-width: 240px;
+    max-width: 245px;
   }
 
   .mic-btn {
-    background: #0f131c;
+    background: #0e121b;
     border: 1px solid var(--border);
     color: var(--text);
     padding: 7px 11px;
@@ -440,16 +561,28 @@
 </head>
 <body>
 
+<div id="bootScreen">
+  <div class="boot-avatar-wrap">
+    <div class="boot-ring"></div>
+    <div class="boot-ring-inner"></div>
+    <img src="avatar.png" alt="VK" class="boot-avatar" onerror="this.style.display='none'">
+  </div>
+  <div class="boot-title">VECTOR_KORTEX OS</div>
+  <div class="boot-bar-wrap"><div class="boot-bar" id="bootBar"></div></div>
+  <div class="boot-log" id="bootLog">Загрузка ядра...</div>
+</div>
+
 <aside class="sidebar" id="sidebar">
   <div class="side-top">
     <div class="brand-box">
-      <div class="brand-dot"></div>
+      <img src="avatar.png" alt="VK" class="brand-avatar" onerror="this.style.display='none'">
       <span>VECTOR_KORTEX</span>
     </div>
     <button type="button" class="new-chat-btn" id="newChatBtn">+ Новый диалог</button>
   </div>
   <div class="chat-list" id="chatList"></div>
   <div class="side-bottom">
+    <button type="button" class="settings-btn" id="exportBtn">Скачать чат (.txt)</button>
     <button type="button" class="settings-btn" id="openSettings">API Ключи и Характер</button>
   </div>
 </aside>
@@ -460,9 +593,10 @@
     <div class="mode-pills">
       <button type="button" class="pill active" data-mode="auto">Авто-режим</button>
       <button type="button" class="pill" data-mode="web">Поиск в сети</button>
+      <button type="button" class="pill" data-mode="code">Режим кода</button>
       <button type="button" class="pill" data-mode="img">Картинка</button>
     </div>
-    <div style="font-size:11px; color:var(--accent); font-family:monospace;">OS v3.1</div>
+    <div style="font-size:11px; color:var(--accent); font-family:monospace;">OS v4.0</div>
   </header>
 
   <div id="chat"></div>
@@ -474,8 +608,8 @@
         <div class="left-tools">
           <select id="modelSelect" class="model-select">
             <optgroup label="Собственные ядра VECTOR_KORTEX">
-              <option value="vk-hybrid" selected>VECTOR_KORTEX Hybrid (Наш + Сеть)</option>
-              <option value="vk-native">VECTOR_KORTEX Native (100% Наш офлайн)</option>
+              <option value="vk-fast" selected>VECTOR_KORTEX Fast (Мгновенный наш)</option>
+              <option value="vk-hybrid">VECTOR_KORTEX Hybrid (Наш + Сеть)</option>
             </optgroup>
             <optgroup label="Модели других компаний">
               <option value="openai">OpenAI (GPT-4o mini)</option>
@@ -520,20 +654,33 @@
   </div>
 </div>
 
+<script src="kb.js"></script>
 <script>
 (function () {
-  const NATIVE_DB = [
-    { tags: 'привет здравствуй хай ку салют добрый день утро вечер', ans: 'Привет! Я VECTOR_KORTEX v3.1. Все системы работают исправно. Чем помочь?' },
-    { tags: 'кто ты что ты версия вектор кортекс расскажи о себе', ans: 'Я VECTOR_KORTEX v3.1 — гибридная ИИ-система, объединяющая автономный NLP-движок с поиском в сети и моделями OpenAI, Claude, DeepSeek, Qwen и Llama.' },
-    { tags: 'помощь команды возможности режимы как пользоваться', ans: 'Что умеет VECTOR_KORTEX:\n1. Переключать модели внизу рядом с вводом.\n2. Искать статьи в интернете (кнопка «Поиск в сети»).\n3. Рисовать картинки (кнопка «Картинка» или фраза «нарисуй...»).\n4. Решать математические примеры цифрами и словами.\n5. Запоминать имя («меня зовут ...») и учить новые факты («запомни: вопрос = ответ»).' },
-    { tags: 'алфавит буквы гласные согласные русский язык правила жи ши ча ща чу щу', ans: 'В русском алфавите 33 буквы: 10 гласных, 21 согласная и 2 знака (ъ, ь). Правила: ЖИ-ШИ пиши с И, ЧА-ЩА пиши с А, ЧУ-ЩУ пиши с У.' },
-    { tags: 'планеты космос солнечная система земля солнце луна марс гагарин', ans: 'Вокруг Солнца вращаются 8 планет: Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран и Нептун. Первый человек в космосе — Юрий Гагарин (12 апреля 1961 года).' },
-    { tags: 'материки континенты океаны земля география', ans: 'На Земле 6 материков (Евразия, Африка, Северная Америка, Южная Америка, Австралия, Антарктида) и 4 океана (Тихий, Атлантический, Индийский, Северный Ледовитый).' },
-    { tags: 'программирование python javascript html css lua код', ans: 'Я умею писать и объяснять код на Python, JavaScript, HTML/CSS, Lua и C#.' }
+  // Анимация загрузки
+  const bootScreen = document.getElementById('bootScreen');
+  const bootBar = document.getElementById('bootBar');
+  const bootLog = document.getElementById('bootLog');
+  const steps = [
+    [25, 'Инициализация ядра VECTOR_KORTEX...'],
+    [55, 'Подключение базы знаний kb.js...'],
+    [85, 'Активация NLP-вычислителя и модулей...'],
+    [100, 'Система готова к работе']
   ];
+  let stepIdx = 0;
+  const bootTimer = setInterval(() => {
+    if (stepIdx < steps.length) {
+      bootBar.style.width = steps[stepIdx][0] + '%';
+      bootLog.textContent = steps[stepIdx][1];
+      stepIdx++;
+    } else {
+      clearInterval(bootTimer);
+      setTimeout(() => bootScreen.classList.add('hidden'), 250);
+    }
+  }, 220);
 
-  let learnedFacts = JSON.parse(localStorage.getItem('vk_learned_v3') || '[]');
-  let userName = localStorage.getItem('vk_username_v3') || '';
+  let learnedFacts = JSON.parse(localStorage.getItem('vk_learned_v4') || '[]');
+  let userName = localStorage.getItem('vk_username_v4') || '';
 
   function stemRu(word) {
     let w = word.toLowerCase().replace(/ё/g, 'е');
@@ -555,8 +702,11 @@
       'ноль': 0, 'zero': 0, 'один': 1, 'одна': 1, 'one': 1, 'два': 2, 'две': 2, 'two': 2,
       'три': 3, 'three': 3, 'четыре': 4, 'four': 4, 'пять': 5, 'five': 5, 'шесть': 6, 'six': 6,
       'семь': 7, 'seven': 7, 'восемь': 8, 'eight': 8, 'девять': 9, 'nine': 9, 'десять': 10, 'ten': 10,
+      'одиннадцать': 11, 'двенадцать': 12, 'тринадцать': 13, 'четырнадцать': 14, 'пятнадцать': 15,
+      'шестнадцать': 16, 'семнадцать': 17, 'восемнадцать': 18, 'девятнадцать': 19,
       'двадцать': 20, 'тридцать': 30, 'сорок': 40, 'пятьдесят': 50, 'шестьдесят': 60,
-      'семьдесят': 70, 'восемьдесят': 80, 'девяносто': 90, 'сто': 100, 'тысяча': 1000
+      'семьдесят': 70, 'восемьдесят': 80, 'девяносто': 90, 'сто': 100, 'двести': 200,
+      'триста': 300, 'четыреста': 400, 'пятьсот': 500, 'тысяча': 1000
     };
     const ops = {
       '+': '+', 'плюс': '+', 'прибавить': '+', 'plus': '+',
@@ -609,10 +759,26 @@
 
   function queryNative(text) {
     const low = text.toLowerCase().trim();
+
+    if (low.includes('пароль') || low.includes('password')) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
+      let pass = '';
+      for (let i = 0; i < 14; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+      return 'Сгенерированный надёжный пароль: ' + pass;
+    }
+
+    if (low.includes('случайное число') || low.includes('рандом')) {
+      return 'Случайное число от 1 до 100: ' + (Math.floor(Math.random() * 100) + 1);
+    }
+
+    if (low.includes('монетк') || low.includes('орел или решка')) {
+      return Math.random() < 0.5 ? 'Выпал ОРЁЛ!' : 'Выпала РЕШКА!';
+    }
+
     const nameMatch = low.match(/меня зовут\s+([а-яёa-z0-9_-]+)/i);
     if (nameMatch) {
       userName = nameMatch[1][0].toUpperCase() + nameMatch[1].slice(1);
-      localStorage.setItem('vk_username_v3', userName);
+      localStorage.setItem('vk_username_v4', userName);
       return 'Приятно познакомиться, ' + userName + '! Я запомнил твоё имя.';
     }
     if (low.includes('как меня зовут')) {
@@ -622,7 +788,7 @@
       const parts = text.slice(8).split('=');
       if (parts.length === 2 && parts[0].trim() && parts[1].trim()) {
         learnedFacts.push({ tags: parts[0].trim().toLowerCase(), ans: parts[1].trim() });
-        localStorage.setItem('vk_learned_v3', JSON.stringify(learnedFacts));
+        localStorage.setItem('vk_learned_v4', JSON.stringify(learnedFacts));
         return 'Записал в память: «' + parts[0].trim() + '» → «' + parts[1].trim() + '».';
       }
       return 'Используй формат: запомни: вопрос = ответ';
@@ -635,14 +801,15 @@
     if (low.includes('время') || low.includes('который час')) return 'Текущее время: ' + now.toLocaleTimeString('ru-RU');
     if (low.includes('дата') || low.includes('какое число')) return 'Сегодня: ' + now.toLocaleDateString('ru-RU');
 
-    const allDocs = learnedFacts.concat(NATIVE_DB);
-    const qTokens = low.replace(/[^a-zа-я0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 2).map(stemRu);
+    const base = window.VK_KB || [];
+    const allDocs = learnedFacts.concat(base);
+    const qTokens = low.replace(/[^a-zа-я0-9+#\s]/g, ' ').split(/\s+/).filter(w => w.length >= 2).map(stemRu);
     if (!qTokens.length) return null;
 
     let bestScore = 0;
     let bestAns = null;
     for (let i = 0; i < allDocs.length; i++) {
-      const docTokens = (allDocs[i].tags + ' ' + allDocs[i].ans).toLowerCase().replace(/[^a-zа-я0-9\s]/g, ' ').split(/\s+/).map(stemRu);
+      const docTokens = (allDocs[i].tags + ' ' + allDocs[i].ans).toLowerCase().replace(/[^a-zа-я0-9+#\s]/g, ' ').split(/\s+/).map(stemRu);
       let hits = 0;
       for (let j = 0; j < qTokens.length; j++) {
         if (docTokens.includes(qTokens[j])) hits++;
@@ -653,7 +820,7 @@
         bestAns = allDocs[i].ans;
       }
     }
-    if (bestScore >= 0.12 && bestAns) {
+    if (bestScore >= 0.11 && bestAns) {
       return userName ? userName + ', ' + bestAns[0].toLowerCase() + bestAns.slice(1) : bestAns;
     }
     return null;
@@ -682,10 +849,10 @@
   }
 
   const STATE = {
-    chats: JSON.parse(localStorage.getItem('vk_chats_v3') || '[]'),
+    chats: JSON.parse(localStorage.getItem('vk_chats_v4') || '[]'),
     activeChatId: null,
     mode: 'auto',
-    settings: JSON.parse(localStorage.getItem('vk_settings_v3') || JSON.stringify({
+    settings: JSON.parse(localStorage.getItem('vk_settings_v4') || JSON.stringify({
       orKey: '',
       groqKey: '',
       sysPrompt: 'Ты — VECTOR_KORTEX, продвинутый ИИ-ассистент. Отвечай чётко, структурно, по делу и без лишней воды.'
@@ -695,6 +862,7 @@
   const sidebar = document.getElementById('sidebar');
   const menuToggle = document.getElementById('menuToggle');
   const newChatBtn = document.getElementById('newChatBtn');
+  const exportBtn = document.getElementById('exportBtn');
   const chatList = document.getElementById('chatList');
   const chatBox = document.getElementById('chat');
   const promptInput = document.getElementById('prompt');
@@ -712,7 +880,7 @@
   const sysPromptInput = document.getElementById('sysPromptInput');
 
   function saveChats() {
-    localStorage.setItem('vk_chats_v3', JSON.stringify(STATE.chats));
+    localStorage.setItem('vk_chats_v4', JSON.stringify(STATE.chats));
   }
 
   function getActiveChat() {
@@ -727,8 +895,8 @@
       messages: [
         {
           role: 'ai',
-          model: 'VECTOR_KORTEX // OS v3.1',
-          text: 'Система VECTOR_KORTEX v3.1 запущена. Выбирай модель внизу, пользуйся голосом, поиском или генерацией картинок!'
+          model: 'VECTOR_KORTEX // OS v4.0',
+          text: 'Система VECTOR_KORTEX v4.0 готова. Наше быстрое ядро с базой знаний и программированием отвечает мгновенно, а внизу можно переключиться на GPT-4o, Claude, DeepSeek, Qwen или Llama!'
         }
       ]
     });
@@ -792,6 +960,14 @@
     const row = document.createElement('div');
     row.className = 'msg-row ' + (msg.role === 'user' ? 'user' : 'ai');
 
+    if (msg.role !== 'user') {
+      const av = document.createElement('img');
+      av.src = 'avatar.png';
+      av.className = 'msg-avatar';
+      av.onerror = function () { this.style.display = 'none'; };
+      row.appendChild(av);
+    }
+
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
 
@@ -800,13 +976,30 @@
       tag.className = 'model-tag';
       const labelSpan = document.createElement('span');
       labelSpan.textContent = msg.model || 'VECTOR_KORTEX';
+
+      const tools = document.createElement('div');
+      tools.className = 'msg-tools';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'mini-btn';
+      copyBtn.textContent = 'Копировать';
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(body.textContent);
+        copyBtn.textContent = 'Готово!';
+        setTimeout(() => copyBtn.textContent = 'Копировать', 1500);
+      };
+
       const spk = document.createElement('button');
       spk.type = 'button';
-      spk.className = 'speak-btn';
+      spk.className = 'mini-btn';
       spk.textContent = 'Озвучить';
       spk.onclick = () => speakText(body.textContent);
+
+      tools.appendChild(copyBtn);
+      tools.appendChild(spk);
       tag.appendChild(labelSpan);
-      tag.appendChild(spk);
+      tag.appendChild(tools);
       bubble.appendChild(tag);
     }
 
@@ -835,20 +1028,25 @@
   }
 
   async function callModel(code, promptText, historyArr, webData) {
-    const sys = STATE.settings.sysPrompt;
+    const sys = STATE.mode === 'code'
+      ? STATE.settings.sysPrompt + ' Пиши чистый, рабочий код с краткими комментариями.'
+      : STATE.settings.sysPrompt;
+
+    // 1. Наше сверхбыстрое ядро
+    if (code === 'vk-fast') {
+      const nat = queryNative(promptText);
+      if (nat) return nat;
+      const wiki = await searchWiki(promptText);
+      if (wiki) return 'Найдено по базе поиска VECTOR_KORTEX:\n\n' + wiki;
+      return 'В локальной базе этого вопроса пока нет. Переключи модель внизу на «VECTOR_KORTEX Hybrid» или «GPT-4o / DeepSeek», либо обучи меня командой:\nзапомни: ' + promptText + ' = твой ответ';
+    }
+
     const fullContext = [
       sys,
       webData ? 'Свежие данные из поиска в интернете:\n' + webData : '',
       historyArr.length ? 'Недавний диалог:\n' + historyArr.join('\n') : '',
       'Запрос: ' + promptText
     ].filter(Boolean).join('\n\n');
-
-    if (code === 'vk-native') {
-      const nat = queryNative(promptText);
-      if (nat) return nat;
-      if (webData) return 'Найдено в интернете:\n\n' + webData;
-      return 'В автономной базе VECTOR_KORTEX Native пока нет точного ответа. Переключи модель на VECTOR_KORTEX Hybrid или внешнюю нейросеть.';
-    }
 
     if (code === 'custom-openrouter') {
       if (!STATE.settings.orKey) return 'Укажи OpenRouter API ключ в меню «API Ключи и Инструкции» слева внизу.';
@@ -930,7 +1128,7 @@
     const fb = queryNative(promptText);
     if (fb) return '[Резервное ядро VECTOR_KORTEX]: ' + fb;
     if (webData) return '[Справка из сети]:\n\n' + webData;
-    return 'Бесплатный внешний шлюз сейчас перегружен. Выбери «VECTOR_KORTEX Native» внизу или вставь бесплатный ключ OpenRouter в настройках слева.';
+    return 'Внешний бесплатный шлюз сейчас перегружен. Переключись на «VECTOR_KORTEX Fast» внизу или вставь бесплатный ключ OpenRouter в настройках слева.';
   }
 
   async function handleSend() {
@@ -956,7 +1154,7 @@
     const label = modelSelect.options[modelSelect.selectedIndex].text;
     const code = modelSelect.value;
 
-    const aiMsg = { role: 'ai', model: label, text: 'Обработка запроса...' };
+    const aiMsg = { role: 'ai', model: label, text: 'Обработка...' };
     const bodyEl = appendBubble(aiMsg);
 
     if (STATE.mode === 'img' || text.toLowerCase().startsWith('нарисуй ')) {
@@ -976,12 +1174,15 @@
     }
 
     let webData = '';
-    if (STATE.mode === 'web' || (STATE.mode === 'auto' && code === 'vk-hybrid' && text.length > 5)) {
-      bodyEl.textContent = 'Поиск в интернете...';
+    if (STATE.mode === 'web' || (code === 'vk-hybrid' && text.length > 6)) {
+      bodyEl.textContent = 'Поиск данных в интернете...';
       webData = await searchWiki(text);
     }
 
-    bodyEl.textContent = 'Генерация ответа...';
+    if (code !== 'vk-fast') {
+      bodyEl.textContent = 'Генерация ответа...';
+    }
+
     const recent = current.messages.slice(-6, -1).map(m => (m.role === 'user' ? 'User' : 'AI') + ': ' + m.text);
     const reply = await callModel(code, text, recent, webData);
 
@@ -999,6 +1200,17 @@
   newChatBtn.addEventListener('click', () => {
     createNewChat(false);
     sidebar.classList.remove('open');
+  });
+
+  exportBtn.addEventListener('click', () => {
+    const current = getActiveChat();
+    if (!current) return;
+    const dump = current.messages.map(m => `[${m.role === 'user' ? 'ВЫ' : m.model}]:\n${m.text}`).join('\n\n---\n\n');
+    const blob = new Blob([dump], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'VECTOR_KORTEX_chat.txt';
+    a.click();
   });
 
   pills.forEach(p => {
@@ -1021,7 +1233,7 @@
     STATE.settings.orKey = orKeyInput.value.trim();
     STATE.settings.groqKey = groqKeyInput.value.trim();
     STATE.settings.sysPrompt = sysPromptInput.value.trim() || STATE.settings.sysPrompt;
-    localStorage.setItem('vk_settings_v3', JSON.stringify(STATE.settings));
+    localStorage.setItem('vk_settings_v4', JSON.stringify(STATE.settings));
     settingsModal.classList.remove('open');
   });
 
