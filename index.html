@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VECTOR_KORTEX // OS v7.0</title>
+<title>VECTOR_KORTEX // OS v8.0</title>
 <style>
   :root {
     --bg: #06080c;
@@ -231,6 +231,13 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .key-status {
+    font-size: 11px;
+    text-align: center;
+    font-family: monospace;
+    color: var(--muted);
   }
 
   .settings-btn {
@@ -468,7 +475,7 @@
     font-weight: 600;
     outline: none;
     cursor: pointer;
-    max-width: 275px;
+    max-width: 280px;
   }
 
   .mic-btn {
@@ -563,7 +570,7 @@
   </div>
   <div class="boot-title">VECTOR_KORTEX OS</div>
   <div class="boot-bar-wrap"><div class="boot-bar" id="bootBar"></div></div>
-  <div class="boot-log" id="bootLog">Подключение нейросетевого ядра...</div>
+  <div class="boot-log" id="bootLog">Подключение Cloud.ru Foundation Models...</div>
 </div>
 
 <aside class="sidebar" id="sidebar">
@@ -576,8 +583,9 @@
   </div>
   <div class="chat-list" id="chatList"></div>
   <div class="side-bottom">
+    <div class="key-status" id="keyStatus">Ключ Cloud.ru: не задан</div>
     <button type="button" class="settings-btn" id="exportBtn">Скачать чат (.txt)</button>
-    <button type="button" class="settings-btn" id="openSettings">Ключ OpenRouter (опционально)</button>
+    <button type="button" class="settings-btn" id="openSettings">Ключ API Cloud.ru</button>
   </div>
 </aside>
 
@@ -587,35 +595,32 @@
     <div class="mode-pills">
       <button type="button" class="pill active" data-mode="auto">Свободный чат</button>
       <button type="button" class="pill" data-mode="code">Программирование</button>
-      <button type="button" class="pill" data-mode="web">Поиск в сети</button>
+      <button type="button" class="pill" data-mode="web">Поиск + Reranker</button>
       <button type="button" class="pill" data-mode="img">Фото ИИ</button>
     </div>
-    <div style="font-size:11px; color:var(--accent); font-family:monospace;">NEURAL v7.0</div>
+    <div style="font-size:11px; color:var(--accent); font-family:monospace;">CLOUD.RU v8.0</div>
   </header>
 
   <div id="chat"></div>
 
   <div class="input-wrap">
     <div class="composer">
-      <textarea id="prompt" placeholder="Задай любой вопрос своими словами..."></textarea>
+      <textarea id="prompt" placeholder="Задай любой вопрос для VECTOR_KORTEX..."></textarea>
       <div class="composer-bar">
         <div class="left-tools">
           <select id="modelSelect" class="model-select">
-            <optgroup label="Наши 3 нейросети VECTOR_KORTEX (Без ключа)">
+            <optgroup label="Наши 3 модели (GigaChat-4-708B + Qwen3 + BGE-M3)">
               <option value="vk-fast">VECTOR_KORTEX Fast (Быстрая, краткая)</option>
-              <option value="vk-medium" selected>VECTOR_KORTEX Balanced (Умная + Контекст)</option>
-              <option value="vk-deep">VECTOR_KORTEX Deep (Глубокое мышление + Сеть)</option>
+              <option value="vk-medium" selected>VECTOR_KORTEX Balanced (Умная + Reranker)</option>
+              <option value="vk-deep">VECTOR_KORTEX Deep (Глубокое мышление + RAG)</option>
             </optgroup>
-            <optgroup label="Генераторы Фото (Без ключа)">
+            <optgroup label="Прямой вызов моделей Cloud.ru">
+              <option value="GigaChat/GigaChat-4-708B-A41">GigaChat-4-708B-A41 (Прямой)</option>
+            </optgroup>
+            <optgroup label="Генераторы Фото">
               <option value="img-flux">Фото: Flux Realism</option>
-              <option value="img-turbo">Фото: SDXL Turbo (Быстрое)</option>
-              <option value="img-anime">Фото: Cyber & Digital Art</option>
-            </optgroup>
-            <optgroup label="Внешние модели (по ключу OpenRouter)">
-              <option value="deepseek/deepseek-r1:free">DeepSeek R1 (Рассуждающая)</option>
-              <option value="qwen/qwen-2.5-72b-instruct:free">Qwen 2.5 72B Instruct</option>
-              <option value="meta-llama/llama-3.3-70b-instruct:free">Meta Llama 3.3 70B</option>
-              <option value="google/gemma-2-9b-it:free">Google Gemma 2 9B</option>
+              <option value="img-turbo">Фото: SDXL Turbo</option>
+              <option value="img-anime">Фото: Cyber Art</option>
             </optgroup>
           </select>
           <button type="button" class="mic-btn" id="micBtn">Голос</button>
@@ -628,13 +633,13 @@
 
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
-    <h2>Настройки OpenRouter API</h2>
+    <h2>Настройки Cloud.ru Foundation Models</h2>
     <div>
-      <label>Бесплатный ключ OpenRouter (sk-or-v1-...)</label>
-      <input type="password" id="orKeyInput" placeholder="sk-or-v1-...">
+      <label>Твой API_KEY от Cloud.ru</label>
+      <input type="password" id="cloudKeyInput" placeholder="Вставь API_KEY из личного кабинета Cloud.ru">
     </div>
     <div style="font-size:12px; color:var(--muted); line-height:1.4;">
-      Все 3 нейросети VECTOR_KORTEX (Fast, Balanced, Deep) и генераторы фото работают сразу без ключа. Ключ нужен только если хочешь напрямую вызывать DeepSeek R1 или Qwen 72B через OpenRouter.
+      Ключ сохраняется только в памяти твоего браузера (localStorage) и используется для работы связки GigaChat-4-708B-A41, Qwen3-Reranker-0.6B и BAAI/bge-m3 без VPN.
     </div>
     <div class="modal-btns">
       <button type="button" class="settings-btn" style="width:auto;" id="closeSettings">Закрыть</button>
@@ -648,11 +653,33 @@
   const bootScreen = document.getElementById('bootScreen');
   const bootBar = document.getElementById('bootBar');
   const bootLog = document.getElementById('bootLog');
+  const keyStatus = document.getElementById('keyStatus');
+
+  const CLOUD_BASE = ['https://', 'foundation-models.api.cloud.ru'].join('');
+
+  const STATE = {
+    chats: JSON.parse(localStorage.getItem('vk_chats_v8') || '[]'),
+    activeChatId: null,
+    mode: 'auto',
+    apiKey: localStorage.getItem('vk_cloud_key_v8') || '',
+    memories: JSON.parse(localStorage.getItem('vk_vec_mem_v8') || '[]')
+  };
+
+  function updateKeyIndicator() {
+    if (STATE.apiKey) {
+      keyStatus.textContent = 'Ключ Cloud.ru: АКТИВЕН';
+      keyStatus.style.color = '#10b981';
+    } else {
+      keyStatus.textContent = 'Ключ Cloud.ru: не задан';
+      keyStatus.style.color = '#f59e0b';
+    }
+  }
+  updateKeyIndicator();
 
   const bootSteps = [
-    [35, 'Загрузка нейросетевых модулей...'],
-    [75, 'Калибровка режимов Fast / Balanced / Deep...'],
-    [100, 'VECTOR_KORTEX OS v7.0 готов']
+    [35, 'Инициализация GigaChat-4-708B-A41...'],
+    [70, 'Подключение Qwen3-Reranker и BAAI/bge-m3...'],
+    [100, 'VECTOR_KORTEX OS v8.0 готов']
   ];
   let bIdx = 0;
   const bTimer = setInterval(() => {
@@ -666,80 +693,149 @@
     }
   }, 160);
 
-  // Живой поиск в интернете через Википедию для обогащения мыслей нейросети
-  async function fetchWikiContext(query, limit) {
-    const isRu = /[а-яА-Я]/.test(query);
-    const langs = isRu ? ['ru', 'en'] : ['en', 'ru'];
-    const results = [];
-
-    for (let i = 0; i < langs.length; i++) {
-      const l = langs[i];
-      try {
-        const sUrl = 'https://' + l + '.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(query) + '&srlimit=' + limit + '&format=json&origin=*';
-        const r = await fetch(sUrl);
-        const d = await r.json();
-        const hits = d?.query?.search || [];
-        for (let h = 0; h < hits.length; h++) {
-          const title = hits[h].title;
-          const sumUrl = 'https://' + l + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title);
-          const sr = await fetch(sumUrl);
-          const sd = await sr.json();
-          if (sd?.extract) {
-            results.push(title + ': ' + sd.extract);
-          }
-        }
-        if (results.length > 0) break;
-      } catch (e) {}
-    }
-    return results.join('\n\n');
-  }
-
-  // Реальный вызов генеративной нейросети (LLM) с резервными каналами
-  async function generateNeuralThought(messagesArr, backendModel) {
-    const seed = Math.floor(Math.random() * 999999);
-    const host = ['https://', 'text.pollinations.ai', '/'].join('');
-
-    // Канал 1: POST OpenAI-совместимый формат (сохраняет всю историю переписки и системную роль)
+  // 1. Векторные эмбеддинги через BAAI/bge-m3
+  async function getEmbedding(text) {
+    if (!STATE.apiKey) return null;
     try {
-      const resPost = await fetch(host, {
+      const res = await fetch(CLOUD_BASE + '/v1/embeddings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Authorization': 'Bearer ' + STATE.apiKey,
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
-          messages: messagesArr,
-          model: backendModel,
-          seed: seed
+          model: 'BAAI/bge-m3',
+          input: [text]
         })
       });
-      if (resPost.ok) {
-        const txt = (await resPost.text()).trim();
-        if (txt && !txt.startsWith('<!DOCTYPE') && !txt.includes('502 Bad Gateway')) {
-          return txt;
-        }
-      }
-    } catch (e) {}
-
-    // Канал 2: Лёгкий GET-запрос (резервный канал на случай блокировки POST провайдером)
-    try {
-      const flatPrompt = messagesArr.map(m => (m.role === 'system' ? '[Инструкция]: ' : m.role === 'user' ? 'Человек: ' : 'ИИ: ') + m.content).join('\n');
-      const getUrl = host + encodeURIComponent(flatPrompt) + '?model=' + encodeURIComponent(backendModel) + '&seed=' + seed;
-      const resGet = await fetch(getUrl);
-      if (resGet.ok) {
-        const txtGet = (await resGet.text()).trim();
-        if (txtGet && !txtGet.startsWith('<!DOCTYPE') && !txtGet.includes('502 Bad Gateway')) {
-          return txtGet;
-        }
-      }
-    } catch (e) {}
-
-    return null;
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data?.data?.[0]?.embedding || null;
+    } catch (e) {
+      return null;
+    }
   }
 
-  const STATE = {
-    chats: JSON.parse(localStorage.getItem('vk_chats_v7') || '[]'),
-    activeChatId: null,
-    mode: 'auto',
-    orKey: localStorage.getItem('vk_orkey_v7') || ''
-  };
+  function cosineSim(a, b) {
+    if (!a || !b || a.length !== b.length) return 0;
+    let dot = 0, na = 0, nb = 0;
+    for (let i = 0; i < a.length; i++) {
+      dot += a[i] * b[i];
+      na += a[i] * a[i];
+      nb += b[i] * b[i];
+    }
+    return dot / (Math.sqrt(na) * Math.sqrt(nb) + 1e-8);
+  }
+
+  async function saveSemanticMemory(factText) {
+    const vec = await getEmbedding(factText);
+    if (vec) {
+      STATE.memories.push({ text: factText, vec: vec });
+      localStorage.setItem('vk_vec_mem_v8', JSON.stringify(STATE.memories));
+      return true;
+    }
+    return false;
+  }
+
+  async function searchSemanticMemory(queryText) {
+    if (!STATE.memories.length || !STATE.apiKey) return '';
+    const qVec = await getEmbedding(queryText);
+    if (!qVec) return '';
+    let bestScore = 0;
+    let bestText = '';
+    for (const m of STATE.memories) {
+      const s = cosineSim(qVec, m.vec);
+      if (s > bestScore) {
+        bestScore = s;
+        bestText = m.text;
+      }
+    }
+    return bestScore >= 0.65 ? bestText : '';
+  }
+
+  // 2. Поиск по Википедии + фильтрация через Qwen/Qwen3-Reranker-0.6B (/score)
+  async function searchAndRerank(query, limit) {
+    const isRu = /[а-яА-Я]/.test(query);
+    const lang = isRu ? 'ru' : 'en';
+    const docs = [];
+
+    try {
+      const sUrl = 'https://' + lang + '.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(query) + '&srlimit=' + limit + '&format=json&origin=*';
+      const r = await fetch(sUrl);
+      const d = await r.json();
+      const hits = d?.query?.search || [];
+      for (const h of hits) {
+        const sumUrl = 'https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(h.title);
+        const sr = await fetch(sumUrl);
+        const sd = await sr.json();
+        if (sd?.extract) {
+          docs.push(h.title + ': ' + sd.extract);
+        }
+      }
+    } catch (e) {}
+
+    if (docs.length === 0) return '';
+    if (docs.length === 1 || !STATE.apiKey) return docs.join('\n\n');
+
+    // Прогоняем найденные документы через Qwen3-Reranker-0.6B
+    try {
+      const scoreRes = await fetch(CLOUD_BASE + '/score', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + STATE.apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'Qwen/Qwen3-Reranker-0.6B',
+          encoding_format: 'float',
+          text_1: query,
+          text_2: docs
+        })
+      });
+      if (scoreRes.ok) {
+        const scoreData = await scoreRes.json();
+        const ranked = (scoreData?.data || [])
+          .sort((a, b) => b.score - a.score)
+          .filter(item => item.score > 0.25)
+          .slice(0, 2)
+          .map(item => docs[item.index]);
+        if (ranked.length > 0) return ranked.join('\n\n');
+      }
+    } catch (e) {}
+
+    return docs.slice(0, 2).join('\n\n');
+  }
+
+  // 3. Главный вызов GigaChat/GigaChat-4-708B-A41
+  async function callGigaChat(messagesArr, maxTokens, temp) {
+    if (!STATE.apiKey) {
+      return { error: 'Не задан API_KEY от Cloud.ru. Нажми кнопку «Ключ API Cloud.ru» слева внизу и вставь свой ключ.' };
+    }
+    try {
+      const res = await fetch(CLOUD_BASE + '/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + STATE.apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'GigaChat/GigaChat-4-708B-A41',
+          max_tokens: maxTokens,
+          temperature: temp,
+          presence_penalty: 0,
+          top_p: 0.95,
+          messages: messagesArr
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data?.choices?.[0]?.message?.content) {
+        return { text: data.choices[0].message.content.trim() };
+      }
+      return { error: 'Ошибка Cloud.ru (' + res.status + '): ' + (data?.error?.message || JSON.stringify(data)) };
+    } catch (e) {
+      return { error: 'Ошибка сети при обращении к Cloud.ru: ' + e.message };
+    }
+  }
 
   const sidebar = document.getElementById('sidebar');
   const menuToggle = document.getElementById('menuToggle');
@@ -757,10 +853,10 @@
   const closeSettings = document.getElementById('closeSettings');
   const saveSettings = document.getElementById('saveSettings');
   const settingsModal = document.getElementById('settingsModal');
-  const orKeyInput = document.getElementById('orKeyInput');
+  const cloudKeyInput = document.getElementById('cloudKeyInput');
 
   function saveChats() {
-    localStorage.setItem('vk_chats_v7', JSON.stringify(STATE.chats));
+    localStorage.setItem('vk_chats_v8', JSON.stringify(STATE.chats));
   }
 
   function getActiveChat() {
@@ -775,8 +871,8 @@
       messages: [
         {
           role: 'ai',
-          model: 'VECTOR_KORTEX // NEURAL v7.0',
-          text: 'Привет! Я VECTOR_KORTEX v7.0. Теперь я не использую шаблоны — я действительно понимаю твои вопросы, рассуждаю, помню контекст беседы, пишу любой код и генерирую картинки. Спрашивай что угодно своими словами!'
+          model: 'VECTOR_KORTEX // CLOUD.RU v8.0',
+          text: 'Ядро VECTOR_KORTEX подключено к Cloud.ru Foundation Models (GigaChat-4-708B + Qwen3-Reranker + BAAI/bge-m3). Вставь свой API_KEY в кнопку слева внизу — и мы готовы к любой сложной работе!'
         }
       ]
     });
@@ -904,7 +1000,7 @@
     row.appendChild(bubble);
     chatBox.appendChild(row);
     chatBox.scrollTop = chatBox.scrollHeight;
-    return { body, bubble };
+    return { body };
   }
 
   function renderMessages() {
@@ -914,142 +1010,107 @@
     current.messages.forEach(m => appendBubble(m));
   }
 
-  async function runThinkingPipeline(code, text, historyMsgs, ui) {
+  async function runCloudPipeline(code, text, historyMsgs, ui) {
+    // Команда сохранения в векторную память BAAI/bge-m3
+    if (text.toLowerCase().startsWith('запомни:')) {
+      const fact = text.slice(8).trim();
+      ui.body.textContent = 'Векторизация факта через BAAI/bge-m3...';
+      const ok = await saveSemanticMemory(fact);
+      return {
+        text: ok
+          ? 'Сохранено в векторную память (BAAI/bge-m3): «' + fact + '». Теперь я вспомню это по смыслу в любом диалоге!'
+          : 'Не удалось сохранить в векторную память — проверь API_KEY от Cloud.ru.'
+      };
+    }
+
     const isCodeMode = STATE.mode === 'code';
     const isWebMode = STATE.mode === 'web';
 
-    // Подготовка истории диалога (чтобы ИИ помнил контекст разговора)
     const contextHistory = historyMsgs.slice(-8).map(m => ({
       role: m.role === 'user' ? 'user' : 'assistant',
       content: m.text
     }));
 
-    // 1. Внешние модели через ключ OpenRouter
-    if (code.includes('/')) {
-      if (!STATE.orKey) {
-        return { text: 'Чтобы запустить внешнюю модель ' + code + ', вставь бесплатный ключ OpenRouter в меню слева внизу. А наши 3 нейросети (Fast, Balanced, Deep) думают и отвечают прямо сейчас без ключа!' };
-      }
-      ui.body.textContent = 'Обращаюсь к нейросети ' + code + '...';
-      try {
-        const orUrl = ['https://', 'openrouter.ai', '/api/v1/chat/completions'].join('');
-        const msgs = [
-          {
-            role: 'system',
-            content: isCodeMode
-              ? 'Ты опытный разработчик. Пиши чистый, рабочий код с понятными объяснениями на языке пользователя.'
-              : 'Ты умный, живой и внимательный собеседник. Понимай суть вопроса и отвечай развёрнуто и естественно.'
-          },
-          ...contextHistory,
-          { role: 'user', content: text }
-        ];
-        const res = await fetch(orUrl, {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ' + STATE.orKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ model: code, messages: msgs })
-        });
-        const data = await res.json();
-        if (data?.choices?.[0]?.message?.content) {
-          return { text: data.choices[0].message.content };
-        }
-        return { text: 'Ошибка OpenRouter: ' + (data?.error?.message || 'проверь ключ') };
-      } catch (e) {
-        return { text: 'Ошибка соединения с OpenRouter: ' + e.message };
-      }
-    }
-
-    // 2. НАША МОДЕЛЬ 1: VECTOR_KORTEX FAST (Омега-быстрая нейросеть, короткие живые ответы)
+    // 1. FAST: мгновенный режим без поиска
     if (code === 'vk-fast') {
-      ui.body.textContent = 'Думаю...';
-      const sysFast = isCodeMode
-        ? 'Ты быстрый помощник программиста. Дай сразу рабочий код без лишних вступлений. Отвечай на русском.'
-        : 'Ты быстрый и живой ИИ-собеседник. Отвечай максимально коротко, чётко и по сути (1–3 предложения), как живой человек. Отвечай на русском.';
-      const msgs = [{ role: 'system', content: sysFast }, ...contextHistory.slice(-4), { role: 'user', content: text }];
-      const ans = await generateNeuralThought(msgs, 'mistral');
-      if (ans) return { text: ans };
-      return { text: 'Нейрошлюз сейчас перегружен. Попробуй отправить запрос ещё раз или переключись на Balanced.' };
+      ui.body.textContent = 'Генерация (Fast)...';
+      const sys = isCodeMode
+        ? 'Ты быстрый помощник программиста. Выдай только рабочий код без лишних слов.'
+        : 'Ты быстрый ИИ-помощник VECTOR_KORTEX Fast. Отвечай коротко, ёмко и по существу (1–3 предложения).';
+      const res = await callGigaChat([{ role: 'system', content: sys }, ...contextHistory.slice(-4), { role: 'user', content: text }], 450, 0.4);
+      return { text: res.text || res.error };
     }
 
-    // 3. НАША МОДЕЛЬ 2: VECTOR_KORTEX BALANCED (Средняя: понимает контекст + при необходимости ищет в сети)
-    if (code === 'vk-medium') {
-      let webInfo = '';
-      if (isWebMode || text.length > 10) {
-        ui.body.textContent = 'Анализирую вопрос и проверяю факты в сети...';
-        webInfo = await fetchWikiContext(text, 1);
-      } else {
-        ui.body.textContent = 'Формулирую мысль...';
+    // 2. BALANCED: контекст + семантическая память bge-m3 + Reranker при поиске
+    if (code === 'vk-medium' || code === 'GigaChat/GigaChat-4-708B-A41') {
+      let extraContext = '';
+      if (STATE.memories.length > 0) {
+        ui.body.textContent = 'Поиск в векторной памяти (bge-m3)...';
+        const memHit = await searchSemanticMemory(text);
+        if (memHit) extraContext += '\n[Из векторной памяти пользователя]: ' + memHit;
       }
 
-      const sysMed = isCodeMode
-        ? 'Ты сильный инженер-программист VECTOR_KORTEX. Пиши продуманный, хорошо оформленный код и кратко объясняй, как он работает. Отвечай на русском.'
-        : 'Ты умный, естественный и дружелюбный ИИ VECTOR_KORTEX. Понимай скрытый смысл вопроса, поддерживай живой диалог, рассуждай логично и без канцелярита. Отвечай на русском.';
+      if (isWebMode) {
+        ui.body.textContent = 'Поиск и ранжирование (Qwen3-Reranker)...';
+        const webHit = await searchAndRerank(text, 3);
+        if (webHit) extraContext += '\n[Проверенные факты из сети]:\n' + webHit;
+      }
 
-      const userContent = webInfo
-        ? text + '\n\n[Факты из интернета для точности, используй только если подходят по смыслу]:\n' + webInfo
-        : text;
+      ui.body.textContent = 'Формулирую ответ (GigaChat-4-708B)...';
+      const sys = isCodeMode
+        ? 'Ты сильный разработчик VECTOR_KORTEX. Пиши чистый, оптимизированный код с понятными комментариями.'
+        : 'Ты умный, живой и внимательный ИИ-ассистент VECTOR_KORTEX. Понимай суть вопроса, рассуждай логично и отвечай естественно.';
 
-      const msgs = [{ role: 'system', content: sysMed }, ...contextHistory, { role: 'user', content: userContent }];
-      const ans = await generateNeuralThought(msgs, 'openai');
-      if (ans) return { text: ans };
-      if (webInfo) return { text: 'Нейросеть временно занята, но вот что я нашёл в сети по твоему вопросу:\n\n' + webInfo };
-      return { text: 'Не удалось связаться с нейросетевым сервером. Нажми «Отправить» ещё раз.' };
+      const finalUser = extraContext ? text + '\n' + extraContext : text;
+      const res = await callGigaChat([{ role: 'system', content: sys }, ...contextHistory, { role: 'user', content: finalUser }], 2200, 0.5);
+      return { text: res.text || res.error };
     }
 
-    // 4. НАША МОДЕЛЬ 3: VECTOR_KORTEX DEEP (Умная: двухэтапное глубокое мышление + поиск по 3 источникам)
+    // 3. DEEP: полный RAG + Reranker + двухэтапное мышление GigaChat-4-708B
     if (code === 'vk-deep') {
-      ui.body.textContent = 'Шаг 1/3: Глубокий анализ задачи и поиск фактов...';
-      const webInfo = await fetchWikiContext(text, 3);
+      ui.body.textContent = 'Этап 1/3: Векторная память (bge-m3) и поиск (Qwen3-Reranker)...';
+      const [memHit, webHit] = await Promise.all([
+        searchSemanticMemory(text),
+        searchAndRerank(text, 4)
+      ]);
 
-      ui.body.textContent = 'Шаг 2/3: Строю цепочку рассуждений...';
-      const thinkPrompt = [
-        {
-          role: 'system',
-          content: 'Проведи краткий внутренний разбор вопроса пользователя (3-4 коротких тезиса: в чём суть вопроса, какие нюансы учесть и как лучше ответить). Пиши на русском.'
-        },
+      ui.body.textContent = 'Этап 2/3: Глубокий анализ задачи (GigaChat-4-708B)...';
+      const thinkRes = await callGigaChat([
+        { role: 'system', content: 'Составь краткий план рассуждений по вопросу пользователя (3–4 тезиса: суть задачи, скрытые нюансы, структура ответа).' },
         { role: 'user', content: text }
-      ];
-      const thoughtProcess = await generateNeuralThought(thinkPrompt, 'deepseek');
+      ], 400, 0.3);
 
-      ui.body.textContent = 'Шаг 3/3: Формирую глубокий, продуманный ответ...';
+      const thoughtText = thinkRes.text || '';
+
+      ui.body.textContent = 'Этап 3/3: Синтез развёрнутого ответа...';
       const sysDeep = isCodeMode
-        ? 'Ты ведущий архитектор программного обеспечения VECTOR_KORTEX Deep. Продумай архитектуру, краевые случаи, напиши идеальный код и подробно разбери его работу. Отвечай на русском.'
-        : 'Ты глубоко мыслящий интеллектуальный ассистент VECTOR_KORTEX Deep уровня Claude/GPT-4. Разбери вопрос всесторонне, приведи примеры, объясни причины и следствия живым, понятным языком. Отвечай на русском.';
+        ? 'Ты ведущий архитектор ПО VECTOR_KORTEX Deep. Продумай архитектуру, крайние случаи, напиши идеальный код и подробно объясни решение.'
+        : 'Ты глубоко мыслящий ИИ-аналитик VECTOR_KORTEX Deep. Разбери тему всесторонне, структурированно, с примерами и чёткими выводами.';
 
-      const finalUserPrompt = [
+      const assembledPrompt = [
         'Вопрос пользователя: ' + text,
-        thoughtProcess ? 'Мои предварительные размышления:\n' + thoughtProcess : '',
-        webInfo ? 'Найденные материалы в интернете:\n' + webInfo : ''
+        memHit ? 'Связанный факт из памяти (bge-m3): ' + memHit : '',
+        webHit ? 'Отобранные Qwen3-Reranker источники:\n' + webHit : '',
+        thoughtText ? 'План рассуждений:\n' + thoughtText : ''
       ].filter(Boolean).join('\n\n');
 
-      const finalMsgs = [{ role: 'system', content: sysDeep }, ...contextHistory, { role: 'user', content: finalUserPrompt }];
-      const finalAns = await generateNeuralThought(finalMsgs, 'openai');
+      const finalRes = await callGigaChat([{ role: 'system', content: sysDeep }, ...contextHistory, { role: 'user', content: assembledPrompt }], 3500, 0.5);
 
-      if (finalAns) {
-        return {
-          thought: thoughtProcess ? 'Ход мыслей VECTOR_KORTEX Deep:\n' + thoughtProcess : '',
-          text: finalAns
-        };
-      }
-      if (webInfo) return { text: 'Вот глубокая сводка по найденным материалам:\n\n' + webInfo };
-      return { text: 'Сервер глубокого анализа сейчас перегружен. Повтори запрос через пару секунд.' };
+      return {
+        thought: thoughtText ? 'Ход мыслей (GigaChat-4-708B + Qwen3-Reranker):\n' + thoughtText : '',
+        text: finalRes.text || finalRes.error
+      };
     }
 
-    return { text: 'Выбери модель в списке внизу.' };
+    return { text: 'Выбери модель в списке.' };
   }
 
   function buildImageUrl(styleCode, promptText) {
     const seed = Math.floor(Math.random() * 999999);
     const encoded = encodeURIComponent(promptText);
     const host = ['https://', 'image.pollinations.ai', '/prompt/'].join('');
-
-    if (styleCode === 'img-turbo') {
-      return host + encoded + '?model=turbo&width=768&height=768&nologo=true&seed=' + seed;
-    }
-    if (styleCode === 'img-anime') {
-      return host + encodeURIComponent(promptText + ', cyberpunk digital art, vibrant neon, masterpiece') + '?model=flux&width=768&height=768&nologo=true&seed=' + seed;
-    }
+    if (styleCode === 'img-turbo') return host + encoded + '?model=turbo&width=768&height=768&nologo=true&seed=' + seed;
+    if (styleCode === 'img-anime') return host + encodeURIComponent(promptText + ', cyberpunk digital art, vibrant neon') + '?model=flux&width=768&height=768&nologo=true&seed=' + seed;
     return host + encoded + '?model=flux&width=768&height=768&nologo=true&seed=' + seed;
   }
 
@@ -1082,9 +1143,9 @@
     if (code.startsWith('img-') || STATE.mode === 'img' || text.toLowerCase().startsWith('нарисуй')) {
       const cleanP = text.replace(/^нарисуй[:\s]*/i, '').trim() || text;
       const styleToUse = code.startsWith('img-') ? code : 'img-flux';
-      ui.body.textContent = 'Рисую изображение (' + label + ')...';
+      ui.body.textContent = 'Генерирую изображение...';
       const imgUrl = buildImageUrl(styleToUse, cleanP);
-      aiMsg.text = 'Изображение по запросу: «' + cleanP + '»';
+      aiMsg.text = 'Изображение: «' + cleanP + '»';
       aiMsg.imageUrl = imgUrl;
       current.messages.push(aiMsg);
       saveChats();
@@ -1096,7 +1157,7 @@
     }
 
     const recentMsgs = current.messages.slice(-9, -1);
-    const result = await runThinkingPipeline(code, text, recentMsgs, ui);
+    const result = await runCloudPipeline(code, text, recentMsgs, ui);
 
     aiMsg.text = result.text;
     if (result.thought) aiMsg.thought = result.thought;
@@ -1135,14 +1196,15 @@
   });
 
   openSettings.addEventListener('click', () => {
-    orKeyInput.value = STATE.orKey || '';
+    cloudKeyInput.value = STATE.apiKey || '';
     settingsModal.classList.add('open');
   });
 
   closeSettings.addEventListener('click', () => settingsModal.classList.remove('open'));
   saveSettings.addEventListener('click', () => {
-    STATE.orKey = orKeyInput.value.trim();
-    localStorage.setItem('vk_orkey_v7', STATE.orKey);
+    STATE.apiKey = cloudKeyInput.value.trim();
+    localStorage.setItem('vk_cloud_key_v8', STATE.apiKey);
+    updateKeyIndicator();
     settingsModal.classList.remove('open');
   });
 
