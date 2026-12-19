@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VECTOR_KORTEX // OS v4.0</title>
+<title>VECTOR_KORTEX // OS v5.0</title>
 <style>
   :root {
     --bg: #06080c;
@@ -36,7 +36,6 @@
     overflow: hidden;
   }
 
-  /* Анимация загрузки системы */
   #bootScreen {
     position: fixed;
     inset: 0;
@@ -46,8 +45,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 20px;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
+    gap: 18px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
   }
 
   #bootScreen.hidden {
@@ -58,8 +57,8 @@
 
   .boot-avatar-wrap {
     position: relative;
-    width: 116px;
-    height: 116px;
+    width: 112px;
+    height: 112px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -72,46 +71,31 @@
     border: 3px solid transparent;
     border-top-color: var(--accent);
     border-right-color: var(--blue);
-    animation: spin 1.2s linear infinite;
-  }
-
-  .boot-ring-inner {
-    position: absolute;
-    inset: -12px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    border-bottom-color: var(--purple);
-    animation: spinRev 1.8s linear infinite;
+    animation: spin 1.1s linear infinite;
   }
 
   @keyframes spin {
     to { transform: rotate(360deg); }
   }
 
-  @keyframes spinRev {
-    to { transform: rotate(-360deg); }
-  }
-
   .boot-avatar {
-    width: 104px;
-    height: 104px;
+    width: 100px;
+    height: 100px;
     border-radius: 50%;
     object-fit: cover;
-    box-shadow: 0 0 30px rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
   }
 
   .boot-title {
     font-family: 'Courier New', monospace;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 700;
     letter-spacing: 0.14em;
-    background: linear-gradient(90deg, #34d399, #60a5fa, #a78bfa);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #34d399;
   }
 
   .boot-bar-wrap {
-    width: 240px;
+    width: 230px;
     height: 4px;
     background: rgba(255, 255, 255, 0.08);
     border-radius: 4px;
@@ -122,7 +106,7 @@
     height: 100%;
     width: 0%;
     background: linear-gradient(90deg, var(--accent), var(--blue));
-    transition: width 0.25s ease;
+    transition: width 0.2s ease;
   }
 
   .boot-log {
@@ -131,9 +115,8 @@
     color: var(--muted);
   }
 
-  /* Боковая панель */
   .sidebar {
-    width: 270px;
+    width: 265px;
     background: var(--sidebar);
     border-right: 1px solid var(--border);
     display: flex;
@@ -155,7 +138,7 @@
   }
 
   .side-top {
-    padding: 16px;
+    padding: 15px;
     border-bottom: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -169,8 +152,8 @@
   }
 
   .brand-avatar {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     object-fit: cover;
     border: 1px solid rgba(16, 185, 129, 0.5);
@@ -185,10 +168,10 @@
 
   .new-chat-btn {
     width: 100%;
-    padding: 11px;
+    padding: 10px;
     background: linear-gradient(135deg, var(--accent), #059669);
     border: none;
-    border-radius: 11px;
+    border-radius: 10px;
     color: #fff;
     font-weight: 600;
     font-size: 14px;
@@ -205,7 +188,7 @@
   }
 
   .chat-item {
-    padding: 10px 12px;
+    padding: 9px 11px;
     border-radius: 10px;
     font-size: 13px;
     color: var(--muted);
@@ -226,7 +209,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 190px;
+    max-width: 185px;
   }
 
   .del-chat {
@@ -473,7 +456,7 @@
     font-weight: 600;
     outline: none;
     cursor: pointer;
-    max-width: 245px;
+    max-width: 260px;
   }
 
   .mic-btn {
@@ -564,12 +547,11 @@
 <div id="bootScreen">
   <div class="boot-avatar-wrap">
     <div class="boot-ring"></div>
-    <div class="boot-ring-inner"></div>
     <img src="avatar.png" alt="VK" class="boot-avatar" onerror="this.style.display='none'">
   </div>
   <div class="boot-title">VECTOR_KORTEX OS</div>
   <div class="boot-bar-wrap"><div class="boot-bar" id="bootBar"></div></div>
-  <div class="boot-log" id="bootLog">Загрузка ядра...</div>
+  <div class="boot-log" id="bootLog">Загрузка модулей...</div>
 </div>
 
 <aside class="sidebar" id="sidebar">
@@ -583,7 +565,7 @@
   <div class="chat-list" id="chatList"></div>
   <div class="side-bottom">
     <button type="button" class="settings-btn" id="exportBtn">Скачать чат (.txt)</button>
-    <button type="button" class="settings-btn" id="openSettings">API Ключи и Характер</button>
+    <button type="button" class="settings-btn" id="openSettings">API Ключ OpenRouter</button>
   </div>
 </aside>
 
@@ -593,35 +575,32 @@
     <div class="mode-pills">
       <button type="button" class="pill active" data-mode="auto">Авто-режим</button>
       <button type="button" class="pill" data-mode="web">Поиск в сети</button>
-      <button type="button" class="pill" data-mode="code">Режим кода</button>
       <button type="button" class="pill" data-mode="img">Картинка</button>
     </div>
-    <div style="font-size:11px; color:var(--accent); font-family:monospace;">OS v4.0</div>
+    <div style="font-size:11px; color:var(--accent); font-family:monospace;">OS v5.0</div>
   </header>
 
   <div id="chat"></div>
 
   <div class="input-wrap">
     <div class="composer">
-      <textarea id="prompt" placeholder="Напиши запрос для VECTOR_KORTEX..."></textarea>
+      <textarea id="prompt" placeholder="Напиши запрос..."></textarea>
       <div class="composer-bar">
         <div class="left-tools">
           <select id="modelSelect" class="model-select">
-            <optgroup label="Собственные ядра VECTOR_KORTEX">
-              <option value="vk-fast" selected>VECTOR_KORTEX Fast (Мгновенный наш)</option>
-              <option value="vk-hybrid">VECTOR_KORTEX Hybrid (Наш + Сеть)</option>
+            <optgroup label="Собственное ядро (1–11 класс + Энциклопедия)">
+              <option value="vk-native" selected>VECTOR_KORTEX Native (100% Наше ядро)</option>
             </optgroup>
-            <optgroup label="Модели других компаний">
-              <option value="openai">OpenAI (GPT-4o mini)</option>
-              <option value="claude">Anthropic (Claude Hybrid)</option>
-              <option value="deepseek">DeepSeek (DeepSeek V3)</option>
-              <option value="qwen">Alibaba (Qwen 2.5 Coder 32B)</option>
-              <option value="llama">Meta (Llama 3.3 70B)</option>
-              <option value="mistral">Mistral AI (Mistral Large)</option>
+            <optgroup label="Бесплатные модели OpenRouter (по ключу)">
+              <option value="deepseek/deepseek-r1:free">DeepSeek R1 (Рассуждающая)</option>
+              <option value="qwen/qwen-2.5-72b-instruct:free">Qwen 2.5 72B Instruct</option>
+              <option value="meta-llama/llama-3.3-70b-instruct:free">Meta Llama 3.3 70B</option>
+              <option value="google/gemma-2-9b-it:free">Google Gemma 2 9B</option>
+              <option value="mistralai/mistral-7b-instruct:free">Mistral 7B Instruct</option>
             </optgroup>
-            <optgroup label="По личному API-ключу">
-              <option value="custom-openrouter">OpenRouter API (по ключу)</option>
-              <option value="custom-groq">Groq API (по ключу)</option>
+            <optgroup label="Бесплатный шлюз без ключа (резервный)">
+              <option value="free-openai">OpenAI GPT-4o mini (без ключа)</option>
+              <option value="free-claude">Anthropic Claude (без ключа)</option>
             </optgroup>
           </select>
           <button type="button" class="mic-btn" id="micBtn">Голос</button>
@@ -634,18 +613,13 @@
 
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
-    <h2>Настройки VECTOR_KORTEX</h2>
+    <h2>Ключ OpenRouter (Бесплатные модели)</h2>
     <div>
-      <label>OpenRouter API Ключ (необязательно)</label>
+      <label>Вставь бесплатный API ключ с openrouter.ai (sk-or-v1-...)</label>
       <input type="password" id="orKeyInput" placeholder="sk-or-v1-...">
     </div>
-    <div>
-      <label>Groq API Ключ (необязательно)</label>
-      <input type="password" id="groqKeyInput" placeholder="gsk_...">
-    </div>
-    <div>
-      <label>Характер и системная инструкция</label>
-      <input type="text" id="sysPromptInput" value="Ты — VECTOR_KORTEX, продвинутый ИИ-ассистент. Отвечай чётко, структурно и по делу.">
+    <div style="font-size:12px; color:var(--muted); line-height:1.4;">
+      С ключом OpenRouter тебе бесплатно доступны настоящие DeepSeek R1, Qwen 72B, Llama 3.3 70B и Google Gemma без подмены на локальный движок.
     </div>
     <div class="modal-btns">
       <button type="button" class="settings-btn" style="width:auto;" id="closeSettings">Закрыть</button>
@@ -657,30 +631,28 @@
 <script src="kb.js"></script>
 <script>
 (function () {
-  // Анимация загрузки
   const bootScreen = document.getElementById('bootScreen');
   const bootBar = document.getElementById('bootBar');
   const bootLog = document.getElementById('bootLog');
-  const steps = [
-    [25, 'Инициализация ядра VECTOR_KORTEX...'],
-    [55, 'Подключение базы знаний kb.js...'],
-    [85, 'Активация NLP-вычислителя и модулей...'],
-    [100, 'Система готова к работе']
+  const bootSteps = [
+    [30, 'Запуск ядра VECTOR_KORTEX OS v5.0...'],
+    [70, 'Загрузка школьной и научной базы kb.js...'],
+    [100, 'Готово']
   ];
-  let stepIdx = 0;
-  const bootTimer = setInterval(() => {
-    if (stepIdx < steps.length) {
-      bootBar.style.width = steps[stepIdx][0] + '%';
-      bootLog.textContent = steps[stepIdx][1];
-      stepIdx++;
+  let bIdx = 0;
+  const bTimer = setInterval(() => {
+    if (bIdx < bootSteps.length) {
+      bootBar.style.width = bootSteps[bIdx][0] + '%';
+      bootLog.textContent = bootSteps[bIdx][1];
+      bIdx++;
     } else {
-      clearInterval(bootTimer);
-      setTimeout(() => bootScreen.classList.add('hidden'), 250);
+      clearInterval(bTimer);
+      setTimeout(() => bootScreen.classList.add('hidden'), 200);
     }
-  }, 220);
+  }, 180);
 
-  let learnedFacts = JSON.parse(localStorage.getItem('vk_learned_v4') || '[]');
-  let userName = localStorage.getItem('vk_username_v4') || '';
+  let learnedFacts = JSON.parse(localStorage.getItem('vk_learned_v5') || '[]');
+  let userName = localStorage.getItem('vk_username_v5') || '';
 
   function stemRu(word) {
     let w = word.toLowerCase().replace(/ё/g, 'е');
@@ -764,34 +736,26 @@
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
       let pass = '';
       for (let i = 0; i < 14; i++) pass += chars[Math.floor(Math.random() * chars.length)];
-      return 'Сгенерированный надёжный пароль: ' + pass;
-    }
-
-    if (low.includes('случайное число') || low.includes('рандом')) {
-      return 'Случайное число от 1 до 100: ' + (Math.floor(Math.random() * 100) + 1);
-    }
-
-    if (low.includes('монетк') || low.includes('орел или решка')) {
-      return Math.random() < 0.5 ? 'Выпал ОРЁЛ!' : 'Выпала РЕШКА!';
+      return 'Надёжный пароль: ' + pass;
     }
 
     const nameMatch = low.match(/меня зовут\s+([а-яёa-z0-9_-]+)/i);
     if (nameMatch) {
       userName = nameMatch[1][0].toUpperCase() + nameMatch[1].slice(1);
-      localStorage.setItem('vk_username_v4', userName);
+      localStorage.setItem('vk_username_v5', userName);
       return 'Приятно познакомиться, ' + userName + '! Я запомнил твоё имя.';
     }
     if (low.includes('как меня зовут')) {
-      return userName ? 'Тебя зовут ' + userName + '.' : 'Ты ещё не говорил своё имя. Напиши: «меня зовут ...».';
+      return userName ? 'Тебя зовут ' + userName + '.' : 'Ты ещё не называл имя. Напиши: «меня зовут ...».';
     }
     if (low.startsWith('запомни:')) {
       const parts = text.slice(8).split('=');
       if (parts.length === 2 && parts[0].trim() && parts[1].trim()) {
         learnedFacts.push({ tags: parts[0].trim().toLowerCase(), ans: parts[1].trim() });
-        localStorage.setItem('vk_learned_v4', JSON.stringify(learnedFacts));
+        localStorage.setItem('vk_learned_v5', JSON.stringify(learnedFacts));
         return 'Записал в память: «' + parts[0].trim() + '» → «' + parts[1].trim() + '».';
       }
-      return 'Используй формат: запомни: вопрос = ответ';
+      return 'Формат обучения: запомни: вопрос = ответ';
     }
 
     const math = solveMath(text);
@@ -849,14 +813,10 @@
   }
 
   const STATE = {
-    chats: JSON.parse(localStorage.getItem('vk_chats_v4') || '[]'),
+    chats: JSON.parse(localStorage.getItem('vk_chats_v5') || '[]'),
     activeChatId: null,
     mode: 'auto',
-    settings: JSON.parse(localStorage.getItem('vk_settings_v4') || JSON.stringify({
-      orKey: '',
-      groqKey: '',
-      sysPrompt: 'Ты — VECTOR_KORTEX, продвинутый ИИ-ассистент. Отвечай чётко, структурно, по делу и без лишней воды.'
-    }))
+    orKey: localStorage.getItem('vk_orkey_v5') || ''
   };
 
   const sidebar = document.getElementById('sidebar');
@@ -876,11 +836,9 @@
   const saveSettings = document.getElementById('saveSettings');
   const settingsModal = document.getElementById('settingsModal');
   const orKeyInput = document.getElementById('orKeyInput');
-  const groqKeyInput = document.getElementById('groqKeyInput');
-  const sysPromptInput = document.getElementById('sysPromptInput');
 
   function saveChats() {
-    localStorage.setItem('vk_chats_v4', JSON.stringify(STATE.chats));
+    localStorage.setItem('vk_chats_v5', JSON.stringify(STATE.chats));
   }
 
   function getActiveChat() {
@@ -895,8 +853,8 @@
       messages: [
         {
           role: 'ai',
-          model: 'VECTOR_KORTEX // OS v4.0',
-          text: 'Система VECTOR_KORTEX v4.0 готова. Наше быстрое ядро с базой знаний и программированием отвечает мгновенно, а внизу можно переключиться на GPT-4o, Claude, DeepSeek, Qwen или Llama!'
+          model: 'VECTOR_KORTEX // OS v5.0',
+          text: 'VECTOR_KORTEX OS v5.0 запущен. Наше собственное ядро содержит базу 1–11 классов и энциклопедию, а через OpenRouter доступны настоящие DeepSeek R1, Qwen 72B, Llama 3.3 и Gemma без подмены.'
         }
       ]
     });
@@ -1027,108 +985,68 @@
     current.messages.forEach(m => appendBubble(m));
   }
 
-  async function callModel(code, promptText, historyArr, webData) {
-    const sys = STATE.mode === 'code'
-      ? STATE.settings.sysPrompt + ' Пиши чистый, рабочий код с краткими комментариями.'
-      : STATE.settings.sysPrompt;
-
-    // 1. Наше сверхбыстрое ядро
-    if (code === 'vk-fast') {
+  async function callModel(code, promptText, historyMsgs, webData) {
+    // 1. Наше собственное автономное ядро
+    if (code === 'vk-native') {
       const nat = queryNative(promptText);
       if (nat) return nat;
       const wiki = await searchWiki(promptText);
-      if (wiki) return 'Найдено по базе поиска VECTOR_KORTEX:\n\n' + wiki;
-      return 'В локальной базе этого вопроса пока нет. Переключи модель внизу на «VECTOR_KORTEX Hybrid» или «GPT-4o / DeepSeek», либо обучи меня командой:\nзапомни: ' + promptText + ' = твой ответ';
+      if (wiki) return 'Найдено в энциклопедии сети:\n\n' + wiki;
+      return 'В локальной базе знаний этого вопроса пока нет. Выбери любую внешнюю модель (DeepSeek R1, Qwen 72B, Llama 3.3) в списке внизу или обучи меня:\nзапомни: ' + promptText + ' = твой ответ';
     }
 
-    const fullContext = [
-      sys,
-      webData ? 'Свежие данные из поиска в интернете:\n' + webData : '',
-      historyArr.length ? 'Недавний диалог:\n' + historyArr.join('\n') : '',
-      'Запрос: ' + promptText
-    ].filter(Boolean).join('\n\n');
+    // 2. Реальные модели через OpenRouter API (каждая со своим настоящим умом без подмены)
+    if (code.includes('/')) {
+      if (!STATE.orKey) {
+        return 'Для работы настоящей модели ' + code + ' вставь бесплатный API ключ OpenRouter (нажми «API Ключ OpenRouter» слева внизу).';
+      }
+      try {
+        const orUrl = ['https://', 'openrouter.ai', '/api/v1/chat/completions'].join('');
+        const apiMsgs = historyMsgs.map(m => ({
+          role: m.role === 'user' ? 'user' : 'assistant',
+          content: m.text
+        }));
+        apiMsgs.push({
+          role: 'user',
+          content: webData ? promptText + '\n\nАктуальная справка из поиска:\n' + webData : promptText
+        });
 
-    if (code === 'custom-openrouter') {
-      if (!STATE.settings.orKey) return 'Укажи OpenRouter API ключ в меню «API Ключи и Инструкции» слева внизу.';
-      const orUrl = ['https://', 'openrouter.ai', '/api/v1/chat/completions'].join('');
-      const res = await fetch(orUrl, {
-        method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + STATE.settings.orKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'qwen/qwen-2.5-72b-instruct:free',
-          messages: [
-            { role: 'system', content: sys },
-            { role: 'user', content: webData ? promptText + '\n\nКонтекст:\n' + webData : promptText }
-          ]
-        })
-      });
-      const d = await res.json();
-      return d?.choices?.[0]?.message?.content || 'Ошибка OpenRouter. Проверь ключ.';
+        const res = await fetch(orUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + STATE.orKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: code,
+            messages: apiMsgs
+          })
+        });
+        const data = await res.json();
+        if (data?.choices?.[0]?.message?.content) {
+          return data.choices[0].message.content;
+        }
+        return 'Ошибка OpenRouter (' + (data?.error?.message || 'проверь ключ или лимиты модели') + ').';
+      } catch (e) {
+        return 'Ошибка соединения с OpenRouter: ' + e.message;
+      }
     }
 
-    if (code === 'custom-groq') {
-      if (!STATE.settings.groqKey) return 'Укажи Groq API ключ в меню «API Ключи и Инструкции» слева внизу.';
-      const groqUrl = ['https://', 'groq.com', '/openai/v1/chat/completions'].join('');
-      const res = await fetch(groqUrl, {
-        method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + STATE.settings.groqKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: [
-            { role: 'system', content: sys },
-            { role: 'user', content: webData ? promptText + '\n\nКонтекст:\n' + webData : promptText }
-          ]
-        })
-      });
-      const d = await res.json();
-      return d?.choices?.[0]?.message?.content || 'Ошибка Groq. Проверь ключ.';
-    }
-
-    const map = {
-      'vk-hybrid': 'openai',
-      'openai': 'openai',
-      'claude': 'claude-hybrid',
-      'deepseek': 'deepseek',
-      'qwen': 'qwen-coder',
-      'llama': 'llama',
-      'mistral': 'mistral'
-    };
-    const target = map[code] || 'openai';
+    // 3. Резервные модели без ключа
+    const freeModel = code === 'free-claude' ? 'claude-hybrid' : 'openai';
     const seed = Math.floor(Math.random() * 999999);
-    const apiBase = ['https://', 'text.pollinations.ai', '/'].join('');
+    const base = ['https://', 'text.pollinations.ai', '/'].join('');
+    const promptWithWeb = webData ? promptText + '\n\nСправка:\n' + webData : promptText;
 
     try {
-      const getUrl = apiBase + encodeURIComponent(fullContext) + '?model=' + encodeURIComponent(target) + '&seed=' + seed;
-      const r = await fetch(getUrl);
+      const r = await fetch(base + encodeURIComponent(promptWithWeb) + '?model=' + freeModel + '&seed=' + seed);
       if (r.ok) {
         const t = (await r.text()).trim();
         if (t && !t.startsWith('<!DOCTYPE')) return t;
       }
     } catch (e) {}
 
-    try {
-      const rp = await fetch(apiBase, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [
-            { role: 'system', content: sys },
-            { role: 'user', content: webData ? promptText + '\n\nКонтекст:\n' + webData : promptText }
-          ],
-          model: target,
-          seed: seed
-        })
-      });
-      if (rp.ok) {
-        const tp = (await rp.text()).trim();
-        if (tp && !tp.startsWith('<!DOCTYPE')) return tp;
-      }
-    } catch (e) {}
-
-    const fb = queryNative(promptText);
-    if (fb) return '[Резервное ядро VECTOR_KORTEX]: ' + fb;
-    if (webData) return '[Справка из сети]:\n\n' + webData;
-    return 'Внешний бесплатный шлюз сейчас перегружен. Переключись на «VECTOR_KORTEX Fast» внизу или вставь бесплатный ключ OpenRouter в настройках слева.';
+    return 'Бесплатный шлюз без ключа сейчас перегружен. Для стабильной работы настоящих моделей вставь бесплатный ключ OpenRouter в меню слева.';
   }
 
   async function handleSend() {
@@ -1160,9 +1078,8 @@
     if (STATE.mode === 'img' || text.toLowerCase().startsWith('нарисуй ')) {
       const cleanP = text.replace(/^нарисуй\s+/i, '');
       bodyEl.textContent = 'Генерирую изображение...';
-      const imgBase = ['https://', 'image.pollinations.ai', '/prompt/'].join('');
-      const imgUrl = imgBase + encodeURIComponent(cleanP) + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random() * 99999);
-      aiMsg.text = 'Изображение по запросу: «' + cleanP + '»';
+      const imgUrl = ['https://', 'image.pollinations.ai', '/prompt/'].join('') + encodeURIComponent(cleanP) + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random() * 99999);
+      aiMsg.text = 'Изображение: «' + cleanP + '»';
       aiMsg.imageUrl = imgUrl;
       current.messages.push(aiMsg);
       saveChats();
@@ -1174,17 +1091,17 @@
     }
 
     let webData = '';
-    if (STATE.mode === 'web' || (code === 'vk-hybrid' && text.length > 6)) {
+    if (STATE.mode === 'web') {
       bodyEl.textContent = 'Поиск данных в интернете...';
       webData = await searchWiki(text);
     }
 
-    if (code !== 'vk-fast') {
-      bodyEl.textContent = 'Генерация ответа...';
+    if (code !== 'vk-native') {
+      bodyEl.textContent = 'Запрос к ' + label + '...';
     }
 
-    const recent = current.messages.slice(-6, -1).map(m => (m.role === 'user' ? 'User' : 'AI') + ': ' + m.text);
-    const reply = await callModel(code, text, recent, webData);
+    const recentMsgs = current.messages.slice(-7, -1);
+    const reply = await callModel(code, text, recentMsgs, webData);
 
     aiMsg.text = reply;
     bodyEl.textContent = reply;
@@ -1205,7 +1122,7 @@
   exportBtn.addEventListener('click', () => {
     const current = getActiveChat();
     if (!current) return;
-    const dump = current.messages.map(m => `[${m.role === 'user' ? 'ВЫ' : m.model}]:\n${m.text}`).join('\n\n---\n\n');
+    const dump = current.messages.map(m => '[' + (m.role === 'user' ? 'ВЫ' : m.model) + ']:\n' + m.text).join('\n\n---\n\n');
     const blob = new Blob([dump], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1222,18 +1139,14 @@
   });
 
   openSettings.addEventListener('click', () => {
-    orKeyInput.value = STATE.settings.orKey || '';
-    groqKeyInput.value = STATE.settings.groqKey || '';
-    sysPromptInput.value = STATE.settings.sysPrompt || '';
+    orKeyInput.value = STATE.orKey || '';
     settingsModal.classList.add('open');
   });
 
   closeSettings.addEventListener('click', () => settingsModal.classList.remove('open'));
   saveSettings.addEventListener('click', () => {
-    STATE.settings.orKey = orKeyInput.value.trim();
-    STATE.settings.groqKey = groqKeyInput.value.trim();
-    STATE.settings.sysPrompt = sysPromptInput.value.trim() || STATE.settings.sysPrompt;
-    localStorage.setItem('vk_settings_v4', JSON.stringify(STATE.settings));
+    STATE.orKey = orKeyInput.value.trim();
+    localStorage.setItem('vk_orkey_v5', STATE.orKey);
     settingsModal.classList.remove('open');
   });
 
@@ -1243,9 +1156,11 @@
     rec.lang = 'ru-RU';
     rec.interimResults = false;
     micBtn.addEventListener('click', () => {
-      micBtn.classList.add('recording');
-      micBtn.textContent = 'Слушаю...';
-      rec.start();
+      try {
+        micBtn.classList.add('recording');
+        micBtn.textContent = 'Слушаю...';
+        rec.start();
+      } catch (e) {}
     });
     rec.onresult = (e) => {
       promptInput.value = e.results[0][0].transcript;
